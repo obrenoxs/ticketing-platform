@@ -1,12 +1,14 @@
 package dev.obrenoxs.ticketing.auth.internal.web;
 
 import dev.obrenoxs.ticketing.AbstractIntegrationTest;
+import dev.obrenoxs.ticketing.auth.internal.AuthTestData;
 import dev.obrenoxs.ticketing.auth.internal.domain.Account;
 import dev.obrenoxs.ticketing.auth.internal.domain.OrganizerProfile;
 import dev.obrenoxs.ticketing.auth.internal.domain.OrganizerStatus;
 import dev.obrenoxs.ticketing.auth.internal.domain.Role;
 import dev.obrenoxs.ticketing.auth.internal.repository.AccountRepository;
 import dev.obrenoxs.ticketing.auth.internal.repository.OrganizerProfileRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -47,23 +49,11 @@ class AdminOrganizerIntegrationTest extends AbstractIntegrationTest {
     @Autowired
     AdminOrganizerController controller;
 
-    private static byte[] random(int size) {
-        byte[] bytes = new byte[size];
-        new SecureRandom().nextBytes(bytes);
-        return bytes;
-    }
+    private AuthTestData data;
 
-    private UUID newAccount(Role role) {
-        UUID id = UUID.randomUUID();
-        accounts.saveAndFlush(Account.register(id, id + "@example.com", "Test", "hash",
-                random(40), 1, random(32), NOW, role));
-        return id;
-    }
-
-    private UUID pendingOrganizer() {
-        UUID id = newAccount(Role.ORGANIZER);
-        profiles.saveAndFlush(OrganizerProfile.request(id, "Rock Producoes", NOW));
-        return id;
+    @BeforeEach
+    void setUpData() {
+        data = new AuthTestData(accounts, profiles);
     }
 
     private static RequestPostProcessor admin(UUID adminId) {
@@ -85,17 +75,17 @@ class AdminOrganizerIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void shouldListPendingOrganizers() throws Exception {
-        UUID organizer = pendingOrganizer();
+        UUID organizer = data.pendingOrganizer();
 
-        mvc.perform(get("/admin/organizers/pending").with(admin(newAccount(Role.BUYER))))
+        mvc.perform(get("/admin/organizers/pending").with(admin(data.account(Role.BUYER))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].accountId").value(hasItem(organizer.toString())));
     }
 
     @Test
     void shouldApproveAndRecordWhoDecided() throws Exception {
-        UUID organizer = pendingOrganizer();
-        UUID adminId = newAccount(Role.BUYER);
+        UUID organizer = data.pendingOrganizer();
+        UUID adminId = data.account(Role.BUYER);
 
         mvc.perform(post("/admin/organizers/{id}/approve", organizer).with(admin(adminId)))
                 .andExpect(status().isNoContent());
@@ -107,8 +97,9 @@ class AdminOrganizerIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void shouldReturn409WhenDecidingTwice() throws Exception {
-        UUID organizer = pendingOrganizer();
-        UUID adminId = newAccount(Role.BUYER);
+        UUID organizer = data.pendingOrganizer();
+        UUID adminId = data.account(Role.BUYER);
+
         mvc.perform(post("/admin/organizers/{id}/approve", organizer).with(admin(adminId)))
                 .andExpect(status().isNoContent());
 
@@ -122,16 +113,16 @@ class AdminOrganizerIntegrationTest extends AbstractIntegrationTest {
     @Test
     void shouldReturn404ForUnknownOrganizer() throws Exception {
         mvc.perform(post("/admin/organizers/{id}/approve", UUID.randomUUID())
-                        .with(admin(newAccount(Role.BUYER))))
+                        .with(admin(data.account(Role.BUYER))))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("ORGANIZER_NOT_FOUND"));
     }
 
     @Test
     void shouldRejectWithReason() throws Exception {
-        UUID organizer = pendingOrganizer();
+        UUID organizer = data.pendingOrganizer();
 
-        mvc.perform(post("/admin/organizers/{id}/reject", organizer).with(admin(newAccount(Role.BUYER)))
+        mvc.perform(post("/admin/organizers/{id}/reject", organizer).with(admin(data.account(Role.BUYER)))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"reason\":\"  Incomplete data  \"}"))
                 .andExpect(status().isNoContent());
@@ -143,9 +134,9 @@ class AdminOrganizerIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void shouldRefuseRejectionWithoutReason() throws Exception {
-        UUID organizer = pendingOrganizer();
+        UUID organizer = data.pendingOrganizer();
 
-        mvc.perform(post("/admin/organizers/{id}/reject", organizer).with(admin(newAccount(Role.BUYER)))
+        mvc.perform(post("/admin/organizers/{id}/reject", organizer).with(admin(data.account(Role.BUYER)))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"reason\":\"   \"}"))
                 .andExpect(status().isBadRequest());
@@ -156,7 +147,7 @@ class AdminOrganizerIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void shouldKeepBuyersOutOfTheAdminApi() throws Exception {
-        UUID organizer = pendingOrganizer();
+        UUID organizer = data.pendingOrganizer();
 
         mvc.perform(post("/admin/organizers/{id}/approve", organizer)
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_BUYER"))))

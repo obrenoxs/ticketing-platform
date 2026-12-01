@@ -2,16 +2,14 @@ package dev.obrenoxs.ticketing.auth.internal;
 
 import dev.obrenoxs.ticketing.AbstractIntegrationTest;
 import dev.obrenoxs.ticketing.auth.api.OrganizerApprovals;
-import dev.obrenoxs.ticketing.auth.internal.domain.Account;
-import dev.obrenoxs.ticketing.auth.internal.domain.OrganizerProfile;
 import dev.obrenoxs.ticketing.auth.internal.domain.Role;
 import dev.obrenoxs.ticketing.auth.internal.repository.AccountRepository;
 import dev.obrenoxs.ticketing.auth.internal.repository.OrganizerProfileRepository;
 import dev.obrenoxs.ticketing.platform.api.BusinessException;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -33,28 +31,16 @@ class OrganizerApprovalsIntegrationTest extends AbstractIntegrationTest {
     @Autowired
     OrganizerProfileRepository profiles;
 
-    private static byte[] random(int size) {
-        byte[] bytes = new byte[size];
-        new SecureRandom().nextBytes(bytes);
-        return bytes;
-    }
+    private AuthTestData data;
 
-    private UUID newAccount(Role role) {
-        UUID id = UUID.randomUUID();
-        accounts.saveAndFlush(Account.register(id, id + "@example.com", "Test", "hash",
-                random(40), 1, random(32), NOW, role));
-        return id;
-    }
-
-    private UUID pendingOrganizer() {
-        UUID id = newAccount(Role.ORGANIZER);
-        profiles.saveAndFlush(OrganizerProfile.request(id, "Rock Producoes", NOW));
-        return id;
+    @BeforeEach
+    void setUpData() {
+        data = new AuthTestData(accounts, profiles);
     }
 
     @Test
     void shouldNotApproveWhilePending() {
-        UUID organizer = pendingOrganizer();
+        UUID organizer = data.pendingOrganizer();
 
         assertThat(approvals.isApproved(organizer)).isFalse();
         assertThatThrownBy(() -> approvals.requireApproved(organizer))
@@ -64,8 +50,8 @@ class OrganizerApprovalsIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void shouldReflectTheDecisionImmediately() {
-        UUID organizer = pendingOrganizer();
-        UUID admin = newAccount(Role.BUYER); // so precisamos de um id de conta valido (FK de decided_by)
+        UUID organizer = data.pendingOrganizer();
+        UUID admin = data.account(Role.BUYER);
         assertThat(approvals.isApproved(organizer)).isFalse();
 
         decisions.approve(organizer, admin);
@@ -76,15 +62,15 @@ class OrganizerApprovalsIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void shouldNotApproveARejectedOrganizer() {
-        UUID organizer = pendingOrganizer();
-        decisions.reject(organizer, newAccount(Role.BUYER), "Incomplete data");
+        UUID organizer = data.pendingOrganizer();
+        decisions.reject(organizer, data.account(Role.BUYER), "Incomplete data");
 
         assertThat(approvals.isApproved(organizer)).isFalse();
     }
 
     @Test
     void shouldNotApproveABuyerOrAnUnknownAccount() {
-        assertThat(approvals.isApproved(newAccount(Role.BUYER))).isFalse();
+        assertThat(approvals.isApproved(data.account(Role.BUYER))).isFalse();
         assertThat(approvals.isApproved(UUID.randomUUID())).isFalse();
     }
 }

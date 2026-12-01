@@ -1,12 +1,14 @@
 package dev.obrenoxs.ticketing.auth.repository;
 
 import dev.obrenoxs.ticketing.AbstractIntegrationTest;
+import dev.obrenoxs.ticketing.auth.internal.AuthTestData;
 import dev.obrenoxs.ticketing.auth.internal.domain.Account;
 import dev.obrenoxs.ticketing.auth.internal.domain.OrganizerProfile;
 import dev.obrenoxs.ticketing.auth.internal.domain.OrganizerStatus;
 import dev.obrenoxs.ticketing.auth.internal.domain.Role;
 import dev.obrenoxs.ticketing.auth.internal.repository.AccountRepository;
 import dev.obrenoxs.ticketing.auth.internal.repository.OrganizerProfileRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
@@ -28,29 +30,17 @@ class OrganizerDecisionQueriesIntegrationTest extends AbstractIntegrationTest {
     @Autowired
     OrganizerProfileRepository profiles;
 
-    private static byte[] random(int size) {
-        byte[] bytes = new byte[size];
-        new SecureRandom().nextBytes(bytes);
-        return bytes;
-    }
+    private AuthTestData data;
 
-    private UUID newAccount(Role role) {
-        UUID id = UUID.randomUUID();
-        accounts.saveAndFlush(Account.register(id, id + "@example.com", "Test", "hash",
-                random(40), 1, random(32), NOW, role));
-        return id;
-    }
-
-    private UUID pendingOrganizer() {
-        UUID id = newAccount(Role.ORGANIZER);
-        profiles.saveAndFlush(OrganizerProfile.request(id, "Rock Producoes", NOW));
-        return id;
+    @BeforeEach
+    void setUpData() {
+        data = new AuthTestData(accounts, profiles);
     }
 
     @Test
     void shouldApproveOnlyOnce() {
-        UUID organizer = pendingOrganizer();
-        UUID admin = newAccount(Role.BUYER);
+        UUID organizer = data.pendingOrganizer();
+        UUID admin = data.account(Role.BUYER);
 
         assertThat(profiles.approveIfPending(organizer, admin, NOW)).isEqualTo(1);
         assertThat(profiles.approveIfPending(organizer, admin, NOW)).isZero();
@@ -63,8 +53,8 @@ class OrganizerDecisionQueriesIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void shouldNotRejectAnAlreadyApprovedProfile() {
-        UUID organizer = pendingOrganizer();
-        UUID admin = newAccount(Role.BUYER);
+        UUID organizer = data.pendingOrganizer();
+        UUID admin = data.account(Role.BUYER);
         profiles.approveIfPending(organizer, admin, NOW);
 
         assertThat(profiles.rejectIfPending(organizer, admin, "late", NOW)).isZero();
@@ -74,8 +64,8 @@ class OrganizerDecisionQueriesIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void shouldRejectWithReason() {
-        UUID organizer = pendingOrganizer();
-        UUID admin = newAccount(Role.BUYER);
+        UUID organizer = data.pendingOrganizer();
+        UUID admin = data.account(Role.BUYER);
 
         assertThat(profiles.rejectIfPending(organizer, admin, "Incomplete data", NOW)).isEqualTo(1);
 
@@ -91,7 +81,7 @@ class OrganizerDecisionQueriesIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void shouldListOnlyPendingOldestFirst() {
-        UUID organizer = pendingOrganizer();
+        UUID organizer = data.pendingOrganizer();
 
         List<OrganizerProfile> pending = profiles.findByStatusOrderByCreatedAtAsc(
                 OrganizerStatus.PENDING, PageRequest.of(0, 50));
