@@ -16,17 +16,6 @@ class PlatformTablesMigrationIntegrationTest extends AbstractIntegrationTest {
     @Autowired
     JdbcTemplate jdbc;
 
-    private UUID newAccount() {
-        UUID id = UUID.randomUUID();
-        jdbc.update("""
-                INSERT INTO account (id, email, name, password_hash, role, status,
-                                     cpf_encrypted, cpf_key_version, cpf_hmac)
-                VALUES (?, ?, 'Test', 'hash', 'BUYER', 'ACTIVE',
-                        decode(md5(?), 'hex'), 1, decode(md5(?), 'hex'))
-                """, id, id + "@example.com", id.toString(), id.toString());
-        return id;
-    }
-
     private int insertKeyOnConflictDoNothing(UUID accountId, UUID key) {
         return jdbc.update("""
                 INSERT INTO idempotency_key (account_id, key, operation, request_hash, status)
@@ -52,7 +41,7 @@ class PlatformTablesMigrationIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void shouldLetOnlyTheFirstInsertOfAKeyWin() {
-        UUID account = newAccount();
+        UUID account = PlatformTestData.newAccount(jdbc);
         UUID key = UUID.randomUUID();
 
         assertThat(insertKeyOnConflictDoNothing(account, key)).isEqualTo(1);
@@ -63,13 +52,13 @@ class PlatformTablesMigrationIntegrationTest extends AbstractIntegrationTest {
     void shouldScopeKeysPerAccount() {
         UUID key = UUID.randomUUID();
 
-        assertThat(insertKeyOnConflictDoNothing(newAccount(), key)).isEqualTo(1);
-        assertThat(insertKeyOnConflictDoNothing(newAccount(), key)).isEqualTo(1);
+        assertThat(insertKeyOnConflictDoNothing(PlatformTestData.newAccount(jdbc), key)).isEqualTo(1);
+        assertThat(insertKeyOnConflictDoNothing(PlatformTestData.newAccount(jdbc), key)).isEqualTo(1);
     }
 
     @Test
     void shouldRejectAnUnknownIdempotencyStatus() {
-        UUID account = newAccount();
+        UUID account = PlatformTestData.newAccount(jdbc);
 
         assertThatThrownBy(() -> insertKey(account, "WHATEVER", null))
                 .isInstanceOf(DataIntegrityViolationException.class);
@@ -77,7 +66,7 @@ class PlatformTablesMigrationIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void shouldRequireTheResponseStatusWhenCompleted() {
-        UUID account = newAccount();
+        UUID account = PlatformTestData.newAccount(jdbc);
 
         assertThatThrownBy(() -> insertKey(account, "COMPLETED", null))
                 .isInstanceOf(DataIntegrityViolationException.class);
