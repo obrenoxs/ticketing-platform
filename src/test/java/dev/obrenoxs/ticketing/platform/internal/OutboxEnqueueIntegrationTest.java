@@ -78,8 +78,11 @@ class OutboxEnqueueIntegrationTest extends AbstractIntegrationTest {
         UUID reference = UUID.randomUUID();
         String dedupKey = "custom-" + UUID.randomUUID();
 
-        assertThat(tx.execute(s -> outbox.enqueue(OutboxTaskType.PROCESS_REFUND, reference, dedupKey))).isTrue();
-        assertThat(tx.execute(s -> outbox.enqueue(OutboxTaskType.PROCESS_REFUND, reference, dedupKey))).isFalse();
+        Boolean first = tx.execute(s -> outbox.enqueue(OutboxTaskType.PROCESS_REFUND, reference, dedupKey));
+        Boolean second = tx.execute(s -> outbox.enqueue(OutboxTaskType.PROCESS_REFUND, reference, dedupKey));
+
+        assertThat(first).isTrue();
+        assertThat(second).isFalse();
     }
 
     @Test
