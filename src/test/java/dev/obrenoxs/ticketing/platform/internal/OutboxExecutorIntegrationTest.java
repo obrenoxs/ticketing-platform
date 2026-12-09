@@ -196,4 +196,21 @@ class OutboxExecutorIntegrationTest extends AbstractIntegrationTest {
                 TestHandler.succeeding(OutboxTaskType.ISSUE_INVOICE)))
                 .isInstanceOf(IllegalStateException.class);
     }
+
+    @Test
+    void shouldRunATaskAgainAfterTheServerDiedWhileProcessingIt() {
+        UUID reference = UUID.randomUUID();
+        UUID id = insertDueTask(OutboxTaskType.ISSUE_INVOICE, reference);
+        store.claim(10);
+        jdbc.update("UPDATE outbox_task SET claimed_at = now() - interval '10 minutes' WHERE id = ?", id);
+        TestHandler handler = TestHandler.succeeding(OutboxTaskType.ISSUE_INVOICE);
+        OutboxExecutor executor = executorWith(handler);
+
+        assertThat(executor.processBatch(10)).isZero();
+        assertThat(executor.recoverStuck()).isEqualTo(1);
+        assertThat(executor.processBatch(10)).isEqualTo(1);
+
+        assertThat(handler.handled).containsExactly(reference);
+        assertThat(row(id)).containsEntry("status", "DONE");
+    }
 }

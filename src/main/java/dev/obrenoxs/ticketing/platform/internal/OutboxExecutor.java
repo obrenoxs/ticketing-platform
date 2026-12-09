@@ -21,11 +21,13 @@ class OutboxExecutor {
     private final Map<OutboxTaskType, OutboxTaskHandler> handlers = new EnumMap<>(OutboxTaskType.class);
     private final int maxAttempts;
     private final Duration backoffBase;
+    private final Duration stuckAfter;
 
     OutboxExecutor(OutboxTaskStore store, List<OutboxTaskHandler> handlerList, AppProperties props) {
         this.store = store;
         this.maxAttempts = props.outbox().maxAttempts();
         this.backoffBase = props.outbox().backoffBase();
+        this.stuckAfter = props.outbox().stuckAfter();
         for (OutboxTaskHandler handler : handlerList) {
             if (handlers.put(handler.type(), handler) != null) {
                 throw new IllegalStateException("More than one handler for " + handler.type());
@@ -68,5 +70,13 @@ class OutboxExecutor {
         Duration delay = backoffBase.multipliedBy(1L << task.attempts());
         store.reschedule(task.id(), delay, error);
         log.warn("Outbox task {} ({}) failed, retrying in {}", task.id(), task.type(), delay, e);
+    }
+
+    int recoverStuck() {
+        int recovered = store.recoverStuck(maxAttempts, stuckAfter);
+        if (recovered > 0) {
+            log.warn("Recovered {} outbox task(s) stuck in PROCESSING", recovered);
+        }
+        return recovered;
     }
 }

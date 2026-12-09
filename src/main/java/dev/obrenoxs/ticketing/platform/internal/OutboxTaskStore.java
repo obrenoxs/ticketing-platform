@@ -79,4 +79,20 @@ class OutboxTaskStore {
                 .param(error).param(id)
                 .update() == 1;
     }
+
+    int recoverStuck(int maxAttempts, Duration stuckAfter) {
+        return jdbc.sql("""
+                    UPDATE outbox_task
+                       SET status = CASE WHEN attempts + 1 >= ? THEN 'FAILED' ELSE 'PENDING' END,
+                           attempts = attempts + 1,
+                           next_attempt_at = now(),
+                           last_error = 'Recovered after being stuck in PROCESSING',
+                           claimed_at = NULL,
+                           updated_at = now()
+                     WHERE status = 'PROCESSING'
+                       AND claimed_at < now() - make_interval(secs => ?)
+                    """)
+                .param(maxAttempts).param(stuckAfter.toMillis() / 1000.0)
+                .update();
+    }
 }

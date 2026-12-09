@@ -45,6 +45,15 @@ class OutboxTaskStoreIntegrationTest extends AbstractIntegrationTest {
                 """, id);
     }
 
+    private UUID insertProcessingTask(int claimedSecondsAgo, int attempts) {
+        UUID id = UUID.randomUUID();
+        jdbc.update("""
+            INSERT INTO outbox_task (id, type, reference_id, dedup_key, status, attempts, claimed_at)
+            VALUES (?, 'ISSUE_INVOICE', ?, ?, 'PROCESSING', ?, now() - make_interval(secs => ?))
+            """, id, UUID.randomUUID(), "t-" + id, attempts, claimedSecondsAgo);
+        return id;
+    }
+
     @Test
     void shouldClaimDueTasksAndMarkThemAsProcessing() {
         UUID first = insertTask("PENDING", -10);
@@ -170,5 +179,44 @@ class OutboxTaskStoreIntegrationTest extends AbstractIntegrationTest {
 
         String error = jdbc.queryForObject("SELECT last_error FROM outbox_task WHERE id = ?", String.class, id);
         assertThat(error).hasSize(500);
+    }
+
+    @Test
+    void shouldReturnAStuckTaskToPendingAndCountTheAttempt() {
+        UUID id = insertProcessingTask(600, 0);
+
+        assertThat(store.recoverStuck(5, Duration.ofMinutes(5))).isEqualTo(1);
+
+        assertThat(row(id)).containsEntry("status", "PENDING")
+                .containsEntry("attempts", 1)
+                .containsEntry("claimed", false);
+        assertThat((String) row(id).get("last_error")).contains("stuck");
+        assertThat(store.claim(10)).extracting(ClaimedTask::id).containsExactly(id);
+    }
+
+    @Test
+    void shouldNotTouchATaskClaimedRecently() {
+        UUID id = insertProcessingTask(60, 0);
+
+        assertThat(store.recoverStuck(5, Duration.ofMinutes(5))).isZero();
+
+        assertThat(row(id)).containsEntry("status", "PROCESSING");
+    }
+
+    @Test
+    void shouldFailAStuckTaskThatReachedTheAttemptLimit() {
+        UUID id = insertProcessingTask(600, 4);
+
+        store.recoverStuck(5, Duration.ofMinutes(5));
+
+        assertThat(row(id)).containsEntry("status", "FAILED").containsEntry("attempts", 5);
+    }
+
+    @Test
+    void shouldOnlyRecoverTasksThatAreProcessing() {
+        insertTask("PENDING", -600);
+        insertTask("DONE", -600);
+
+        assertThat(store.recoverStuck(5, Duration.ofMinutes(5))).isZero();
     }
 }
