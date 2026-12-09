@@ -11,7 +11,8 @@ import org.springframework.test.context.TestPropertySource;
         "CPF_HMAC_KEY=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
         "JWT_SIGNING_KEY=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
         "app.auth.bcrypt-cost=4",
-        "app.rate-limit.enabled=false"
+        "app.rate-limit.enabled=false",
+        "app.scheduling.enabled=false"
 })
 public abstract class AbstractIntegrationTest {
 }

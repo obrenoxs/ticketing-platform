@@ -31,7 +31,10 @@ public record AppProperties(
     public record Outbox(
             @Min(1) @DefaultValue("5") int maxAttempts,
             @NotNull @DefaultValue("30s") Duration backoffBase,
-            @NotNull @DefaultValue("5m") Duration stuckAfter) {}
+            @NotNull @DefaultValue("5m") Duration stuckAfter,
+            @NotNull @DefaultValue("1s") Duration pollInterval,
+            @NotNull @DefaultValue("60s") Duration recoveryInterval,
+            @Min(1) @DefaultValue("20") int batchSize) {}
 
     public record Idempotency(
             @NotNull @DefaultValue("60s") Duration inProgressTimeout,
