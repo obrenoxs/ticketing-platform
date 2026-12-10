@@ -32,7 +32,7 @@ class RateLimitInterceptorTest {
         AppProperties.RateLimit cfg = new AppProperties.RateLimit(enabled, 60, 2, 10, 20, 10, 5, 5);
         AtomicLong now = new AtomicLong();
         KeyedRateLimiter limiter = new KeyedRateLimiter(cfg, now::get);
-        AppProperties props = new AppProperties(null, null, null, null, null, cfg);
+        AppProperties props = new AppProperties(null, null, null, null, null, cfg, null);
         return MockMvcBuilders.standaloneSetup(new DummyController())
                 .addInterceptors(new RateLimitInterceptor(limiter, props))
                 .setControllerAdvice(new GlobalExceptionHandler())
