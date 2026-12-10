@@ -2,10 +2,10 @@ package dev.obrenoxs.ticketing.auth.internal.service;
 
 import dev.obrenoxs.ticketing.auth.internal.error.AuthErrorCode;
 import dev.obrenoxs.ticketing.auth.internal.security.AuthenticatedAccount;
-import dev.obrenoxs.ticketing.auth.internal.PasswordHasher;
 import dev.obrenoxs.ticketing.auth.internal.domain.Account;
 import dev.obrenoxs.ticketing.auth.internal.domain.AccountStatus;
 import dev.obrenoxs.ticketing.auth.internal.repository.AccountRepository;
+import dev.obrenoxs.ticketing.auth.internal.security.PasswordHasher;
 import dev.obrenoxs.ticketing.platform.api.error.BusinessException;
 import dev.obrenoxs.ticketing.platform.api.error.PlatformErrorCode;
 import dev.obrenoxs.ticketing.platform.api.error.TooManyRequestsException;

@@ -6,5 +6,5 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @Configuration
 @EnableScheduling
 @ConditionalOnSchedulingEnabled
-class SchedulingConfig {
+public class SchedulingConfig {
 }

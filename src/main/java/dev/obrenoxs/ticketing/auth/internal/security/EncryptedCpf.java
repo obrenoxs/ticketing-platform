@@ -1,3 +1,3 @@
 package dev.obrenoxs.ticketing.auth.internal.security;
 
-record EncryptedCpf(byte[] bytes, int keyVersion) {}
+public record EncryptedCpf(byte[] bytes, int keyVersion) {}

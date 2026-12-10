@@ -18,7 +18,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 @Component
-class CpfCipher {
+public class CpfCipher {
 
     private static final int KEY_BYTES = 32;
     private static final int IV_BYTES = 12;
@@ -34,7 +34,7 @@ class CpfCipher {
         this(Map.of(1, secrets.cpfEncryptionKeyBytes()), 1);
     }
 
-    CpfCipher(Map<Integer, byte[]> keyRing, int currentVersion) {
+    public CpfCipher(Map<Integer, byte[]> keyRing, int currentVersion) {
         keyRing.forEach((version, key) -> {
             if (version < 1 || version > 127) {
                 throw new IllegalArgumentException("Key version must be between 1 and 127.");
@@ -50,7 +50,7 @@ class CpfCipher {
         this.currentVersion = currentVersion;
     }
 
-    EncryptedCpf encrypt(Cpf cpf) {
+    public EncryptedCpf encrypt(Cpf cpf) {
         try {
             byte[] iv = new byte[IV_BYTES];
             random.nextBytes(iv);

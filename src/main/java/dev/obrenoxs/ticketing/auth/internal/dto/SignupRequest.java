@@ -18,18 +18,18 @@ public record SignupRequest(
         @Size(max = 150) String organizerName) {
 
     @AssertTrue(message = "must have at most 72 bytes")
-    boolean isPasswordWithinByteLimit() {
+    public boolean isPasswordWithinByteLimit() {
         return password == null || password.getBytes(StandardCharsets.UTF_8).length <= 72;
     }
 
     @AssertTrue(message = "is required for ORGANIZER accounts and not allowed for BUYER accounts")
-    boolean isOrganizerNameConsistent() {
+    public boolean isOrganizerNameConsistent() {
         boolean organizer = resolvedAccountType() == AccountType.ORGANIZER;
         boolean hasName = organizerName != null && !organizerName.isBlank();
         return organizer == hasName;
     }
 
-    AccountType resolvedAccountType() {
+    public AccountType resolvedAccountType() {
         return accountType == null ? AccountType.BUYER : accountType;
     }
 }

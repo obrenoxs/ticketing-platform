@@ -2,7 +2,6 @@ package dev.obrenoxs.ticketing.platform.internal.outbox;
 
 import dev.obrenoxs.ticketing.platform.api.outbox.Outbox;
 import dev.obrenoxs.ticketing.platform.api.outbox.OutboxTaskType;
-import dev.obrenoxs.ticketing.platform.internal.OutboxTaskStore;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;

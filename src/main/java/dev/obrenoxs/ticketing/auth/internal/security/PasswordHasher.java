@@ -8,7 +8,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
 
 @Component
-class PasswordHasher {
+public class PasswordHasher {
 
     private static final int MAX_PASSWORD_BYTES = 72;
 
@@ -20,12 +20,12 @@ class PasswordHasher {
         this(properties.bcryptCost());
     }
 
-    PasswordHasher(int cost) {
+    public PasswordHasher(int cost) {
         this.encoder = new BCryptPasswordEncoder(cost);
         this.dummyHash = encoder.encode("timing-equalizer");
     }
 
-    String hash(String rawPassword) {
+    public String hash(String rawPassword) {
         if (rawPassword == null || rawPassword.isBlank()) {
             throw new IllegalArgumentException("Password must not be blank.");
         }
@@ -35,14 +35,14 @@ class PasswordHasher {
         return encoder.encode(rawPassword);
     }
 
-    boolean matches(String rawPassword, String hash) {
+    public boolean matches(String rawPassword, String hash) {
         if (rawPassword == null || tooLong(rawPassword) || hash == null) {
             return false;
         }
         return encoder.matches(rawPassword, hash);
     }
 
-    void simulateVerification(String rawPassword) {
+    public void simulateVerification(String rawPassword) {
         if (rawPassword != null && !tooLong(rawPassword)) {
             encoder.matches(rawPassword, dummyHash);
         }

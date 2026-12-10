@@ -1,5 +1,5 @@
 package dev.obrenoxs.ticketing.auth.internal.service;
 
-interface EmailVerificationNotifier {
+public interface EmailVerificationNotifier {
     void send(String email, String name, String verificationLink);
 }

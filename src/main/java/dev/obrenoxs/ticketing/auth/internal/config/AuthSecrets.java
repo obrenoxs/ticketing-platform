@@ -14,11 +14,11 @@ public record AuthSecrets(String cpfEncryptionKey, String cpfHmacKey, String jwt
         requireKey("JWT_SIGNING_KEY", jwtSigningKey, false);
     }
 
-    byte[] cpfEncryptionKeyBytes() {
+    public byte[] cpfEncryptionKeyBytes() {
         return Base64.getDecoder().decode(cpfEncryptionKey);
     }
 
-    byte[] cpfHmacKeyBytes() {
+    public byte[] cpfHmacKeyBytes() {
         return Base64.getDecoder().decode(cpfHmacKey);
     }
 

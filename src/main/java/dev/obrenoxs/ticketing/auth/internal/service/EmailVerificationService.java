@@ -1,11 +1,11 @@
 package dev.obrenoxs.ticketing.auth.internal.service;
 
-import dev.obrenoxs.ticketing.auth.internal.error.AuthErrorCode;
-import dev.obrenoxs.ticketing.auth.internal.OpaqueTokens;
 import dev.obrenoxs.ticketing.auth.internal.domain.AccountStatus;
 import dev.obrenoxs.ticketing.auth.internal.domain.EmailVerificationToken;
+import dev.obrenoxs.ticketing.auth.internal.error.AuthErrorCode;
 import dev.obrenoxs.ticketing.auth.internal.repository.AccountRepository;
 import dev.obrenoxs.ticketing.auth.internal.repository.EmailVerificationTokenRepository;
+import dev.obrenoxs.ticketing.auth.internal.security.OpaqueTokens;
 import dev.obrenoxs.ticketing.platform.api.error.BusinessException;
 import dev.obrenoxs.ticketing.platform.api.time.DatabaseClock;
 import org.springframework.stereotype.Service;

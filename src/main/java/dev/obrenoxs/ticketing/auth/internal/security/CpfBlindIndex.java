@@ -11,7 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 @Component
-class CpfBlindIndex {
+public class CpfBlindIndex {
 
     private static final String ALGORITHM = "HmacSHA256";
 
@@ -22,11 +22,11 @@ class CpfBlindIndex {
         this(secrets.cpfHmacKeyBytes());
     }
 
-    CpfBlindIndex(byte[] key) {
+    public CpfBlindIndex(byte[] key) {
         this.key = new SecretKeySpec(key, ALGORITHM);
     }
 
-    byte[] hash(Cpf cpf) {
+    public byte[] hash(Cpf cpf) {
         try {
             Mac mac = Mac.getInstance(ALGORITHM);
             mac.init(key);

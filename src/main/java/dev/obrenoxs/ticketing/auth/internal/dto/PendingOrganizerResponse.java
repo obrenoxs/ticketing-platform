@@ -7,7 +7,7 @@ import java.util.UUID;
 
 public record PendingOrganizerResponse(UUID accountId, String publicName, Instant createdAt) {
 
-    static PendingOrganizerResponse from(OrganizerProfile profile) {
+    public static PendingOrganizerResponse from(OrganizerProfile profile) {
         return new PendingOrganizerResponse(profile.getId(), profile.getPublicName(), profile.getCreatedAt());
     }
 }

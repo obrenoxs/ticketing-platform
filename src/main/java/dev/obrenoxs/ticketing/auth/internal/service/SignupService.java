@@ -5,6 +5,7 @@ import dev.obrenoxs.ticketing.auth.internal.domain.*;
 import dev.obrenoxs.ticketing.auth.internal.repository.AccountRepository;
 import dev.obrenoxs.ticketing.auth.internal.repository.EmailVerificationTokenRepository;
 import dev.obrenoxs.ticketing.auth.internal.repository.OrganizerProfileRepository;
+import dev.obrenoxs.ticketing.auth.internal.security.*;
 import dev.obrenoxs.ticketing.platform.api.time.DatabaseClock;
 import dev.obrenoxs.ticketing.platform.api.id.IdGenerator;
 import org.slf4j.Logger;

@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 @ConditionalOnSchedulingEnabled
-class OutboxScheduler implements SchedulingConfigurer {
+public class OutboxScheduler implements SchedulingConfigurer {
 
     private final OutboxExecutor executor;
     private final ScheduledTaskRunner runner;

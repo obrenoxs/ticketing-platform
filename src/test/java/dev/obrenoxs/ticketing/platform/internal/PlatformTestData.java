@@ -4,12 +4,12 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.util.UUID;
 
-final class PlatformTestData {
+public final class PlatformTestData {
 
     private PlatformTestData() {
     }
 
-    static UUID newAccount(JdbcTemplate jdbc) {
+    public static UUID newAccount(JdbcTemplate jdbc) {
         UUID id = UUID.randomUUID();
         jdbc.update("""
                 INSERT INTO account (id, email, name, password_hash, role, status,
