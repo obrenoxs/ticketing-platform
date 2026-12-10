@@ -1,6 +1,6 @@
 package dev.obrenoxs.ticketing;
 
-import dev.obrenoxs.ticketing.platform.api.AppProperties;
+import dev.obrenoxs.ticketing.platform.api.config.AppProperties;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;

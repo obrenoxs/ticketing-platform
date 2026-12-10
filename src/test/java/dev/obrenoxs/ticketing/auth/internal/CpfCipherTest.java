@@ -1,5 +1,8 @@
 package dev.obrenoxs.ticketing.auth.internal;
 
+import dev.obrenoxs.ticketing.auth.internal.domain.Cpf;
+import dev.obrenoxs.ticketing.auth.internal.security.CpfCipher;
+import dev.obrenoxs.ticketing.auth.internal.security.EncryptedCpf;
 import org.junit.jupiter.api.Test;
 
 import java.nio.charset.StandardCharsets;

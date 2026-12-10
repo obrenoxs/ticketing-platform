@@ -2,8 +2,8 @@ package dev.obrenoxs.ticketing.auth;
 
 
 
-import dev.obrenoxs.ticketing.auth.internal.AccountType;
-import dev.obrenoxs.ticketing.auth.internal.web.SignupRequest;
+import dev.obrenoxs.ticketing.auth.internal.domain.AccountType;
+import dev.obrenoxs.ticketing.auth.internal.dto.SignupRequest;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;

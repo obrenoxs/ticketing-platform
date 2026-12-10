@@ -1,5 +1,6 @@
 package dev.obrenoxs.ticketing.platform.internal;
 
+import dev.obrenoxs.ticketing.platform.internal.scheduling.ScheduledTaskRunner;
 import io.micrometer.core.instrument.Timer;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.BeforeEach;

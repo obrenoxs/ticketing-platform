@@ -1,10 +1,11 @@
 package dev.obrenoxs.ticketing.platform.internal;
 
 import dev.obrenoxs.ticketing.AbstractIntegrationTest;
-import dev.obrenoxs.ticketing.platform.api.IdempotencyKeyInUseException;
-import dev.obrenoxs.ticketing.platform.api.IdempotencyKeyReuseException;
-import dev.obrenoxs.ticketing.platform.api.IdempotentExecutor;
-import dev.obrenoxs.ticketing.platform.api.IdempotentResponse;
+import dev.obrenoxs.ticketing.platform.api.idempotency.IdempotencyKeyInUseException;
+import dev.obrenoxs.ticketing.platform.api.idempotency.IdempotencyKeyReuseException;
+import dev.obrenoxs.ticketing.platform.api.idempotency.IdempotentExecutor;
+import dev.obrenoxs.ticketing.platform.api.idempotency.IdempotentResponse;
+import dev.obrenoxs.ticketing.platform.internal.idempotency.IdempotencyKeyStore;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,7 +25,8 @@ class IdempotentExecutorIntegrationTest extends AbstractIntegrationTest {
     record Res(String id) {}
 
     @Autowired IdempotentExecutor executor;
-    @Autowired IdempotencyKeyStore store;
+    @Autowired
+    IdempotencyKeyStore store;
     @Autowired JdbcTemplate jdbc;
     @Autowired JsonMapper json;
 

@@ -6,6 +6,8 @@ import dev.obrenoxs.ticketing.auth.internal.domain.AccountStatus;
 import dev.obrenoxs.ticketing.auth.internal.domain.EmailVerificationToken;
 import dev.obrenoxs.ticketing.auth.internal.repository.AccountRepository;
 import dev.obrenoxs.ticketing.auth.internal.repository.EmailVerificationTokenRepository;
+import dev.obrenoxs.ticketing.auth.internal.security.OpaqueTokens;
+import dev.obrenoxs.ticketing.auth.internal.service.EmailVerificationNotifier;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;

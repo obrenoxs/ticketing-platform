@@ -1,9 +1,11 @@
 package dev.obrenoxs.ticketing.platform.internal;
 
 import dev.obrenoxs.ticketing.AbstractIntegrationTest;
-import dev.obrenoxs.ticketing.platform.api.AppProperties;
-import dev.obrenoxs.ticketing.platform.api.OutboxTaskHandler;
-import dev.obrenoxs.ticketing.platform.api.OutboxTaskType;
+import dev.obrenoxs.ticketing.platform.api.config.AppProperties;
+import dev.obrenoxs.ticketing.platform.api.outbox.OutboxTaskHandler;
+import dev.obrenoxs.ticketing.platform.api.outbox.OutboxTaskType;
+import dev.obrenoxs.ticketing.platform.internal.outbox.OutboxExecutor;
+import dev.obrenoxs.ticketing.platform.internal.outbox.OutboxTaskStore;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,7 +53,8 @@ class OutboxExecutorIntegrationTest extends AbstractIntegrationTest {
         }
     }
 
-    @Autowired OutboxTaskStore store;
+    @Autowired
+    OutboxTaskStore store;
     @Autowired AppProperties props;
     @Autowired JdbcTemplate jdbc;
 

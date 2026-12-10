@@ -1,7 +1,7 @@
 package dev.obrenoxs.ticketing.platform.internal;
 
 import dev.obrenoxs.ticketing.AbstractIntegrationTest;
-import dev.obrenoxs.ticketing.platform.api.DatabaseClock;
+import dev.obrenoxs.ticketing.platform.api.time.DatabaseClock;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.support.TransactionTemplate;

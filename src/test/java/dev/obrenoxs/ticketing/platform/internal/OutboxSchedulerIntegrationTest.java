@@ -1,9 +1,9 @@
 package dev.obrenoxs.ticketing.platform.internal;
 
 import dev.obrenoxs.ticketing.AbstractIntegrationTest;
-import dev.obrenoxs.ticketing.platform.api.Outbox;
-import dev.obrenoxs.ticketing.platform.api.OutboxTaskHandler;
-import dev.obrenoxs.ticketing.platform.api.OutboxTaskType;
+import dev.obrenoxs.ticketing.platform.api.outbox.Outbox;
+import dev.obrenoxs.ticketing.platform.api.outbox.OutboxTaskHandler;
+import dev.obrenoxs.ticketing.platform.api.outbox.OutboxTaskType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

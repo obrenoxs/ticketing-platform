@@ -1,7 +1,9 @@
 package dev.obrenoxs.ticketing.platform.internal;
 
-import dev.obrenoxs.ticketing.platform.api.AppProperties;
-import dev.obrenoxs.ticketing.platform.api.RateLimitPolicy;
+import dev.obrenoxs.ticketing.platform.api.config.AppProperties;
+import dev.obrenoxs.ticketing.platform.api.ratelimit.RateLimitPolicy;
+import dev.obrenoxs.ticketing.platform.internal.ratelimit.KeyedRateLimiter;
+import dev.obrenoxs.ticketing.platform.internal.ratelimit.RateLimitDecision;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;

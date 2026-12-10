@@ -1,9 +1,9 @@
 package dev.obrenoxs.ticketing.platform.internal.web;
 
-import dev.obrenoxs.ticketing.platform.api.BusinessException;
-import dev.obrenoxs.ticketing.platform.api.ErrorCode;
-import dev.obrenoxs.ticketing.platform.api.PlatformErrorCode;
-import dev.obrenoxs.ticketing.platform.api.TooManyRequestsException;
+import dev.obrenoxs.ticketing.platform.api.error.BusinessException;
+import dev.obrenoxs.ticketing.platform.api.error.ErrorCode;
+import dev.obrenoxs.ticketing.platform.api.error.PlatformErrorCode;
+import dev.obrenoxs.ticketing.platform.api.error.TooManyRequestsException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import org.junit.jupiter.api.BeforeEach;

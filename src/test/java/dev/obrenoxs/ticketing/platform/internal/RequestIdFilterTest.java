@@ -1,5 +1,6 @@
 package dev.obrenoxs.ticketing.platform.internal;
 
+import dev.obrenoxs.ticketing.platform.internal.web.RequestIdFilter;
 import org.junit.jupiter.api.Test;
 import org.slf4j.MDC;
 import org.springframework.test.web.servlet.MockMvc;

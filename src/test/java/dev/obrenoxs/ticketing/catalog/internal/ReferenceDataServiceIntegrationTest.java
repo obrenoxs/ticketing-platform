@@ -1,7 +1,11 @@
 package dev.obrenoxs.ticketing.catalog.internal;
 
 import dev.obrenoxs.ticketing.AbstractIntegrationTest;
-import dev.obrenoxs.ticketing.platform.api.BusinessException;
+import dev.obrenoxs.ticketing.catalog.internal.dto.CategoryResponse;
+import dev.obrenoxs.ticketing.catalog.internal.dto.CityResponse;
+import dev.obrenoxs.ticketing.catalog.internal.dto.StateResponse;
+import dev.obrenoxs.ticketing.catalog.internal.service.ReferenceDataService;
+import dev.obrenoxs.ticketing.platform.api.error.BusinessException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 

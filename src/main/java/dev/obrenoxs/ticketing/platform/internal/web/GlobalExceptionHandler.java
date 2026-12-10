@@ -1,8 +1,8 @@
 package dev.obrenoxs.ticketing.platform.internal.web;
 
-import dev.obrenoxs.ticketing.platform.api.BusinessException;
-import dev.obrenoxs.ticketing.platform.api.ErrorCode;
-import dev.obrenoxs.ticketing.platform.api.TooManyRequestsException;
+import dev.obrenoxs.ticketing.platform.api.error.BusinessException;
+import dev.obrenoxs.ticketing.platform.api.error.ErrorCode;
+import dev.obrenoxs.ticketing.platform.api.error.TooManyRequestsException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;

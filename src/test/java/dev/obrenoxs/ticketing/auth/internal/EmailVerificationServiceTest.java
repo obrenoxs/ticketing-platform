@@ -3,9 +3,12 @@ package dev.obrenoxs.ticketing.auth.internal;
 import dev.obrenoxs.ticketing.auth.internal.domain.Account;
 import dev.obrenoxs.ticketing.auth.internal.domain.AccountStatus;
 import dev.obrenoxs.ticketing.auth.internal.domain.EmailVerificationToken;
+import dev.obrenoxs.ticketing.auth.internal.error.AuthErrorCode;
 import dev.obrenoxs.ticketing.auth.internal.repository.AccountRepository;
 import dev.obrenoxs.ticketing.auth.internal.repository.EmailVerificationTokenRepository;
-import dev.obrenoxs.ticketing.platform.api.BusinessException;
+import dev.obrenoxs.ticketing.auth.internal.security.OpaqueTokens;
+import dev.obrenoxs.ticketing.auth.internal.service.EmailVerificationService;
+import dev.obrenoxs.ticketing.platform.api.error.BusinessException;
 import org.assertj.core.api.ThrowableAssert;
 import org.junit.jupiter.api.Test;
 

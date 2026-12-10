@@ -1,7 +1,7 @@
 package dev.obrenoxs.ticketing.auth.internal.config;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
-import dev.obrenoxs.ticketing.auth.internal.AuthSecrets;
+
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.context.annotation.Bean;

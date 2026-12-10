@@ -1,6 +1,9 @@
 package dev.obrenoxs.ticketing.platform.internal;
 
 import dev.obrenoxs.ticketing.AbstractIntegrationTest;
+import dev.obrenoxs.ticketing.platform.internal.idempotency.IdempotencyKeyStore;
+import dev.obrenoxs.ticketing.platform.internal.idempotency.IdempotencyStatus;
+import dev.obrenoxs.ticketing.platform.internal.idempotency.StoredKey;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,7 +19,8 @@ class IdempotencyKeyStoreIntegrationTest extends AbstractIntegrationTest {
     private static final byte[] HASH = {1, 2, 3};
     private static final Duration TIMEOUT = Duration.ofSeconds(60);
 
-    @Autowired IdempotencyKeyStore store;
+    @Autowired
+    IdempotencyKeyStore store;
     @Autowired JdbcTemplate jdbc;
 
     private UUID account;

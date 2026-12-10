@@ -1,5 +1,6 @@
 package dev.obrenoxs.ticketing.platform.internal;
 
+import dev.obrenoxs.ticketing.platform.internal.ratelimit.TokenBucket;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;

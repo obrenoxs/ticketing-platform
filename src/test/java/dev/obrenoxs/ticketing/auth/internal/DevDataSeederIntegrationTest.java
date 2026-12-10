@@ -1,6 +1,7 @@
 package dev.obrenoxs.ticketing.auth.internal;
 
 import dev.obrenoxs.ticketing.AbstractIntegrationTest;
+import dev.obrenoxs.ticketing.auth.internal.bootstrap.DevDataSeeder;
 import dev.obrenoxs.ticketing.auth.internal.domain.OrganizerStatus;
 import dev.obrenoxs.ticketing.auth.internal.repository.AccountRepository;
 import dev.obrenoxs.ticketing.auth.internal.repository.OrganizerProfileRepository;

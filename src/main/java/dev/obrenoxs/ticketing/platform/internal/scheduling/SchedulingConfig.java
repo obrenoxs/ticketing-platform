@@ -1,0 +1,10 @@
+package dev.obrenoxs.ticketing.platform.internal.scheduling;
+
+import org.springframework.context.annotation.Configuration;
+import org.springframework.scheduling.annotation.EnableScheduling;
+
+@Configuration
+@EnableScheduling
+@ConditionalOnSchedulingEnabled
+class SchedulingConfig {
+}

@@ -1,6 +1,8 @@
 package dev.obrenoxs.ticketing.platform.internal;
 
-import dev.obrenoxs.ticketing.platform.api.ScheduledJob;
+import dev.obrenoxs.ticketing.platform.api.scheduling.ScheduledJob;
+import dev.obrenoxs.ticketing.platform.internal.scheduling.ScheduledJobsConfigurer;
+import dev.obrenoxs.ticketing.platform.internal.scheduling.ScheduledTaskRunner;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

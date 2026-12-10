@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import dev.obrenoxs.ticketing.auth.internal.config.AuthProperties;
+import dev.obrenoxs.ticketing.auth.internal.config.AuthSecrets;
 import dev.obrenoxs.ticketing.auth.internal.config.JwtConfig;
 import dev.obrenoxs.ticketing.auth.internal.domain.Role;
 import java.time.Clock;
@@ -14,6 +16,10 @@ import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.UUID;
+
+import dev.obrenoxs.ticketing.auth.internal.security.AuthenticatedAccount;
+import dev.obrenoxs.ticketing.auth.internal.service.AccessTokenService;
+import dev.obrenoxs.ticketing.auth.internal.service.IssuedAccessToken;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;

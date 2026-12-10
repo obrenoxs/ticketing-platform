@@ -1,11 +1,18 @@
 package dev.obrenoxs.ticketing.auth.internal;
 
+import dev.obrenoxs.ticketing.auth.internal.config.AuthProperties;
 import dev.obrenoxs.ticketing.auth.internal.domain.*;
 import dev.obrenoxs.ticketing.auth.internal.repository.AccountRepository;
 import dev.obrenoxs.ticketing.auth.internal.repository.EmailVerificationTokenRepository;
 import dev.obrenoxs.ticketing.auth.internal.repository.OrganizerProfileRepository;
-import dev.obrenoxs.ticketing.platform.api.DatabaseClock;
-import dev.obrenoxs.ticketing.platform.api.IdGenerator;
+import dev.obrenoxs.ticketing.auth.internal.security.CpfBlindIndex;
+import dev.obrenoxs.ticketing.auth.internal.security.CpfCipher;
+import dev.obrenoxs.ticketing.auth.internal.security.OpaqueTokens;
+import dev.obrenoxs.ticketing.auth.internal.security.PasswordHasher;
+import dev.obrenoxs.ticketing.auth.internal.service.EmailVerificationNotifier;
+import dev.obrenoxs.ticketing.auth.internal.service.SignupService;
+import dev.obrenoxs.ticketing.platform.api.time.DatabaseClock;
+import dev.obrenoxs.ticketing.platform.api.id.IdGenerator;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.dao.DataIntegrityViolationException;

@@ -1,9 +1,14 @@
 package dev.obrenoxs.ticketing.auth.internal;
 
+import dev.obrenoxs.ticketing.auth.internal.bootstrap.AdminBootstrapService;
+import dev.obrenoxs.ticketing.auth.internal.config.AdminBootstrapProperties;
 import dev.obrenoxs.ticketing.auth.internal.domain.Account;
 import dev.obrenoxs.ticketing.auth.internal.domain.AccountStatus;
 import dev.obrenoxs.ticketing.auth.internal.domain.Role;
 import dev.obrenoxs.ticketing.auth.internal.repository.AccountRepository;
+import dev.obrenoxs.ticketing.auth.internal.security.CpfBlindIndex;
+import dev.obrenoxs.ticketing.auth.internal.security.CpfCipher;
+import dev.obrenoxs.ticketing.auth.internal.security.PasswordHasher;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.dao.DataIntegrityViolationException;

@@ -2,6 +2,7 @@ package dev.obrenoxs.ticketing.auth.internal;
 
 import com.jayway.jsonpath.JsonPath;
 import dev.obrenoxs.ticketing.AbstractIntegrationTest;
+import dev.obrenoxs.ticketing.auth.internal.service.EmailVerificationNotifier;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;

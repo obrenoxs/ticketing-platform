@@ -1,8 +1,10 @@
 package dev.obrenoxs.ticketing.auth.internal;
 
 import dev.obrenoxs.ticketing.auth.internal.domain.OrganizerStatus;
+import dev.obrenoxs.ticketing.auth.internal.error.AuthErrorCode;
 import dev.obrenoxs.ticketing.auth.internal.repository.OrganizerProfileRepository;
-import dev.obrenoxs.ticketing.platform.api.BusinessException;
+import dev.obrenoxs.ticketing.auth.internal.service.OrganizerApprovalService;
+import dev.obrenoxs.ticketing.platform.api.error.BusinessException;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.data.domain.Pageable;

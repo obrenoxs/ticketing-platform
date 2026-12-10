@@ -1,6 +1,7 @@
 package dev.obrenoxs.ticketing.auth.internal;
 
 import dev.obrenoxs.ticketing.AbstractIntegrationTest;
+import dev.obrenoxs.ticketing.auth.internal.job.ExpiredTokensCleanupJob;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,7 +18,8 @@ class ExpiredTokensCleanupJobIntegrationTest extends AbstractIntegrationTest {
     private static final int ONE_DAY_AGO = -24 * 3600;
     private static final int IN_ONE_DAY = 24 * 3600;
 
-    @Autowired ExpiredTokensCleanupJob job;
+    @Autowired
+    ExpiredTokensCleanupJob job;
     @Autowired JdbcTemplate jdbc;
 
     private UUID account;

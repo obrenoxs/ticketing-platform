@@ -1,5 +1,7 @@
 package dev.obrenoxs.ticketing.auth.internal;
 
+import dev.obrenoxs.ticketing.auth.internal.domain.Cpf;
+
 import java.security.SecureRandom;
 import java.util.Arrays;
 import java.util.stream.Collectors;

@@ -1,8 +1,8 @@
 package dev.obrenoxs.ticketing.auth.internal.web;
 
 import dev.obrenoxs.ticketing.AbstractIntegrationTest;
-import dev.obrenoxs.ticketing.auth.internal.AccessTokenService;
-import dev.obrenoxs.ticketing.auth.internal.AuthenticatedAccount;
+import dev.obrenoxs.ticketing.auth.internal.service.AccessTokenService;
+import dev.obrenoxs.ticketing.auth.internal.security.AuthenticatedAccount;
 import dev.obrenoxs.ticketing.auth.internal.domain.Role;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

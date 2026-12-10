@@ -1,6 +1,8 @@
 package dev.obrenoxs.ticketing.platform.internal;
 
 import dev.obrenoxs.ticketing.AbstractIntegrationTest;
+import dev.obrenoxs.ticketing.platform.internal.idempotency.IdempotencyCleanupJob;
+import dev.obrenoxs.ticketing.platform.internal.idempotency.IdempotencyKeyStore;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -12,8 +14,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class IdempotencyCleanupJobIntegrationTest extends AbstractIntegrationTest {
 
-    @Autowired IdempotencyCleanupJob job;
-    @Autowired IdempotencyKeyStore store;
+    @Autowired
+    IdempotencyCleanupJob job;
+    @Autowired
+    IdempotencyKeyStore store;
     @Autowired JdbcTemplate jdbc;
 
     @Test

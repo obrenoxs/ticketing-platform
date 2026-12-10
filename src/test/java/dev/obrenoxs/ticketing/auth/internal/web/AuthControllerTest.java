@@ -1,8 +1,12 @@
 package dev.obrenoxs.ticketing.auth.internal.web;
 
-import dev.obrenoxs.ticketing.auth.internal.*;
+import dev.obrenoxs.ticketing.auth.internal.controller.AuthController;
+import dev.obrenoxs.ticketing.auth.internal.domain.AccountType;
 import dev.obrenoxs.ticketing.auth.internal.domain.Role;
-import dev.obrenoxs.ticketing.platform.api.BusinessException;
+import dev.obrenoxs.ticketing.auth.internal.error.AuthErrorCode;
+import dev.obrenoxs.ticketing.auth.internal.security.AuthenticatedAccount;
+import dev.obrenoxs.ticketing.auth.internal.service.*;
+import dev.obrenoxs.ticketing.platform.api.error.BusinessException;
 import dev.obrenoxs.ticketing.platform.internal.web.GlobalExceptionHandler;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;

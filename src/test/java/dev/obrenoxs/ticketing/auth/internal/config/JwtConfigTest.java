@@ -3,7 +3,6 @@ package dev.obrenoxs.ticketing.auth.internal.config;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import dev.obrenoxs.ticketing.auth.internal.AuthSecrets;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Arrays;

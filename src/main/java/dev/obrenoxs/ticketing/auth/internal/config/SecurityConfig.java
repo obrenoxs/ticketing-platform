@@ -1,6 +1,6 @@
 package dev.obrenoxs.ticketing.auth.internal.config;
 
-import dev.obrenoxs.ticketing.auth.internal.AccessTokenService;
+import dev.obrenoxs.ticketing.auth.internal.service.AccessTokenService;
 import java.util.List;
 import java.util.Set;
 

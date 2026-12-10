@@ -1,6 +1,7 @@
 package dev.obrenoxs.ticketing.platform.internal;
 
-import dev.obrenoxs.ticketing.platform.api.IdGenerator;
+import dev.obrenoxs.ticketing.platform.api.id.IdGenerator;
+import dev.obrenoxs.ticketing.platform.internal.id.UuidV7IdGenerator;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;

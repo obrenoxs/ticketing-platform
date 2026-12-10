@@ -1,8 +1,10 @@
 package dev.obrenoxs.ticketing.platform.internal;
 
-import dev.obrenoxs.ticketing.platform.api.AppProperties;
-import dev.obrenoxs.ticketing.platform.api.RateLimitPolicy;
-import dev.obrenoxs.ticketing.platform.api.RateLimited;
+import dev.obrenoxs.ticketing.platform.api.config.AppProperties;
+import dev.obrenoxs.ticketing.platform.api.ratelimit.RateLimitPolicy;
+import dev.obrenoxs.ticketing.platform.api.ratelimit.RateLimited;
+import dev.obrenoxs.ticketing.platform.internal.ratelimit.KeyedRateLimiter;
+import dev.obrenoxs.ticketing.platform.internal.ratelimit.RateLimitInterceptor;
 import dev.obrenoxs.ticketing.platform.internal.web.GlobalExceptionHandler;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MockMvc;

@@ -1,6 +1,8 @@
 package dev.obrenoxs.ticketing.platform.internal;
 
 import dev.obrenoxs.ticketing.AbstractIntegrationTest;
+import dev.obrenoxs.ticketing.platform.internal.outbox.ClaimedTask;
+import dev.obrenoxs.ticketing.platform.internal.outbox.OutboxTaskStore;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,7 +22,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class OutboxTaskStoreIntegrationTest extends AbstractIntegrationTest {
 
-    @Autowired OutboxTaskStore store;
+    @Autowired
+    OutboxTaskStore store;
     @Autowired JdbcTemplate jdbc;
 
     @BeforeEach

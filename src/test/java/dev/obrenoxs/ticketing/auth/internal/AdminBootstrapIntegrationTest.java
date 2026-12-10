@@ -2,6 +2,8 @@ package dev.obrenoxs.ticketing.auth.internal;
 
 import com.jayway.jsonpath.JsonPath;
 import dev.obrenoxs.ticketing.AbstractIntegrationTest;
+import dev.obrenoxs.ticketing.auth.internal.bootstrap.AdminBootstrapService;
+import dev.obrenoxs.ticketing.auth.internal.config.AdminBootstrapProperties;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;

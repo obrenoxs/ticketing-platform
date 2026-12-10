@@ -1,8 +1,9 @@
 package dev.obrenoxs.ticketing.platform.internal;
 
 import dev.obrenoxs.ticketing.AbstractIntegrationTest;
-import dev.obrenoxs.ticketing.platform.api.IdempotencyKeyHeader;
-import dev.obrenoxs.ticketing.platform.api.IdempotentExecutor;
+import dev.obrenoxs.ticketing.platform.api.idempotency.IdempotencyKeyHeader;
+import dev.obrenoxs.ticketing.platform.api.idempotency.IdempotentExecutor;
+import dev.obrenoxs.ticketing.platform.internal.idempotency.IdempotencyKeyStore;
 import dev.obrenoxs.ticketing.platform.internal.web.GlobalExceptionHandler;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -59,7 +60,8 @@ class IdempotencyHttpIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Autowired IdempotentExecutor executor;
-    @Autowired IdempotencyKeyStore store;
+    @Autowired
+    IdempotencyKeyStore store;
     @Autowired JdbcTemplate jdbc;
     @Autowired JsonMapper json;
 

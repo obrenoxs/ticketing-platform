@@ -2,6 +2,7 @@ package dev.obrenoxs.ticketing.auth.internal.web;
 
 import dev.obrenoxs.ticketing.AbstractIntegrationTest;
 import dev.obrenoxs.ticketing.auth.internal.AuthTestData;
+import dev.obrenoxs.ticketing.auth.internal.controller.AdminOrganizerController;
 import dev.obrenoxs.ticketing.auth.internal.domain.OrganizerProfile;
 import dev.obrenoxs.ticketing.auth.internal.domain.OrganizerStatus;
 import dev.obrenoxs.ticketing.auth.internal.domain.Role;

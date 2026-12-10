@@ -1,5 +1,9 @@
 package dev.obrenoxs.ticketing.catalog.internal;
 
+import dev.obrenoxs.ticketing.catalog.internal.controller.ReferenceDataController;
+import dev.obrenoxs.ticketing.catalog.internal.dto.CityResponse;
+import dev.obrenoxs.ticketing.catalog.internal.dto.StateResponse;
+import dev.obrenoxs.ticketing.catalog.internal.service.ReferenceDataService;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;

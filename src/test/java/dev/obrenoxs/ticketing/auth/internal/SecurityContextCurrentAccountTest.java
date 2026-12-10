@@ -2,6 +2,8 @@ package dev.obrenoxs.ticketing.auth.internal;
 
 import dev.obrenoxs.ticketing.auth.api.AccountRole;
 import dev.obrenoxs.ticketing.auth.api.CurrentAccount;
+import dev.obrenoxs.ticketing.auth.internal.security.SecurityContextCurrentAccount;
+import dev.obrenoxs.ticketing.auth.internal.service.AccessTokenService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.core.context.SecurityContextHolder;

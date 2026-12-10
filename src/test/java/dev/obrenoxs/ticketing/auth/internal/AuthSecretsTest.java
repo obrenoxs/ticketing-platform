@@ -1,5 +1,6 @@
 package dev.obrenoxs.ticketing.auth.internal;
 
+import dev.obrenoxs.ticketing.auth.internal.config.AuthSecrets;
 import org.junit.jupiter.api.Test;
 
 import java.util.Base64;
