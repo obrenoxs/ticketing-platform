@@ -5,7 +5,9 @@ import dev.obrenoxs.ticketing.platform.api.BusinessException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.text.Collator;
 import java.util.List;
+import java.util.Locale;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -15,6 +17,8 @@ class ReferenceDataServiceIntegrationTest extends AbstractIntegrationTest {
     @Autowired
     ReferenceDataService service;
 
+    private static final Collator PT_BR = Collator.getInstance(Locale.forLanguageTag("pt-BR"));
+
     @Test
     void shouldListStatesOrderedByName() {
         List<String> names = service.listStates().stream()
@@ -22,8 +26,9 @@ class ReferenceDataServiceIntegrationTest extends AbstractIntegrationTest {
                 .map(StateResponse::name)
                 .toList();
 
-        assertThat(names).hasSize(27).isSorted();
-        assertThat(names).contains("São Paulo");
+        assertThat(names).hasSize(27).isSortedAccordingTo(PT_BR);
+        assertThat(names.indexOf("Pará")).isLessThan(names.indexOf("Paraíba"));
+        assertThat(names.indexOf("Paraíba")).isLessThan(names.indexOf("Paraná"));
     }
 
     @Test
