@@ -2,7 +2,6 @@ package dev.obrenoxs.ticketing.auth.internal.web;
 
 import dev.obrenoxs.ticketing.AbstractIntegrationTest;
 import dev.obrenoxs.ticketing.auth.internal.AuthTestData;
-import dev.obrenoxs.ticketing.auth.internal.domain.Account;
 import dev.obrenoxs.ticketing.auth.internal.domain.OrganizerProfile;
 import dev.obrenoxs.ticketing.auth.internal.domain.OrganizerStatus;
 import dev.obrenoxs.ticketing.auth.internal.domain.Role;
@@ -19,15 +18,14 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
-import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.*;
 import static org.hamcrest.Matchers.hasItem;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
