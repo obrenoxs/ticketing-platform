@@ -16,7 +16,8 @@ public record AppProperties(
         @Valid @NotNull @DefaultValue Outbox outbox,
         @Valid @NotNull @DefaultValue Idempotency idempotency,
         @Valid @NotNull @DefaultValue Cache cache,
-        @Valid @NotNull @DefaultValue RateLimit rateLimit) {
+        @Valid @NotNull @DefaultValue RateLimit rateLimit,
+        @Valid @NotNull @DefaultValue Cleanup cleanup) {
 
     public record Reservation(
             @NotNull @DefaultValue("15m") Duration ttl,
@@ -53,4 +54,8 @@ public record AppProperties(
             @Min(1) @DefaultValue("10") int loginPerMinute,
             @Min(1) @DefaultValue("5") int loginFailuresPerMinute,
             @Min(1) @DefaultValue("5") int signupPerHour) {}
+
+    public record Cleanup(
+            @NotNull @DefaultValue("1h") Duration interval,
+            @NotNull @DefaultValue("7d") Duration tokenRetention) {}
 }
