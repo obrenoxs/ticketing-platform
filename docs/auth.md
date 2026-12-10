@@ -13,6 +13,7 @@ Pacote: `dev.obrenoxs.ticketing.auth`. Contrato público em `auth.api`; todo o r
 | Senha | BCrypt (custo 10; 4 nos testes) |
 | CPF | cifrado com AES-GCM (`cpf_encrypted`) + índice cego HMAC (`cpf_hmac`) para busca e unicidade |
 | Sessão | stateless; sem cookie, sem CSRF |
+| Tokens | Refresh e Verificação de e-mail são apagados 7 dias depois de expirar, por job horário |
 
 ## Fluxos
 
