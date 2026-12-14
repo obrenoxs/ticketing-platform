@@ -1,5 +1,6 @@
 package dev.obrenoxs.ticketing.auth.internal.domain;
 
+import dev.obrenoxs.ticketing.platform.api.persistence.AssignedIdEntity;
 import jakarta.persistence.*;
 
 import java.time.Instant;

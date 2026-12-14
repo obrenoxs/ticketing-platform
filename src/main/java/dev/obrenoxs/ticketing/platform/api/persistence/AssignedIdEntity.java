@@ -1,4 +1,4 @@
-package dev.obrenoxs.ticketing.auth.internal.domain;
+package dev.obrenoxs.ticketing.platform.api.persistence;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Id;
@@ -11,7 +11,7 @@ import java.util.UUID;
 import org.springframework.data.domain.Persistable;
 
 @MappedSuperclass
-abstract class AssignedIdEntity implements Persistable<UUID> {
+public abstract class AssignedIdEntity implements Persistable<UUID> {
 
     @Id
     @Column(nullable = false, updatable = false)

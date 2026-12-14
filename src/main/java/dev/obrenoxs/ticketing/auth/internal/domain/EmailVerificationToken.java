@@ -1,5 +1,6 @@
 package dev.obrenoxs.ticketing.auth.internal.domain;
 
+import dev.obrenoxs.ticketing.platform.api.persistence.AssignedIdEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
