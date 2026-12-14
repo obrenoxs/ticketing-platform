@@ -24,15 +24,6 @@ class EventRepositoryIntegrationTest extends AbstractIntegrationTest {
     @Autowired
     JdbcTemplate jdbc;
 
-    private UUID newOrganizer() {
-        UUID accountId = PlatformTestData.newAccount(jdbc);
-        jdbc.update("""
-                INSERT INTO organizer_profile (account_id, public_name, status, created_at)
-                VALUES (?, 'Organizer', 'APPROVED', now())
-                """, accountId);
-        return accountId;
-    }
-
     private Event newDraft(UUID organizerId) {
         return Event.createDraft(UUID.randomUUID(), organizerId, "Rock em Botucatu", "rock em botucatu",
                 "Festival de rock", null, (short) 1, 3507506,
@@ -41,7 +32,7 @@ class EventRepositoryIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void shouldPersistAndReloadDraftEvent() {
-        UUID organizerId = newOrganizer();
+        UUID organizerId = CatalogTestData.newApprovedOrganizer(jdbc);
         Event saved = repository.save(newDraft(organizerId));
 
         Event loaded = repository.findById(saved.getId()).orElseThrow();
@@ -58,8 +49,8 @@ class EventRepositoryIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void shouldFindEventOnlyForItsOwner() {
-        UUID owner = newOrganizer();
-        UUID other = newOrganizer();
+        UUID owner = CatalogTestData.newApprovedOrganizer(jdbc);
+        UUID other = CatalogTestData.newApprovedOrganizer(jdbc);
         Event saved = repository.save(newDraft(owner));
 
         assertThat(repository.findByIdAndOrganizerId(saved.getId(), owner)).isPresent();
@@ -68,7 +59,7 @@ class EventRepositoryIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void shouldReadFirstSaleAtWrittenOutsideCatalog() {
-        Event saved = repository.save(newDraft(newOrganizer()));
+        Event saved = repository.save(newDraft(CatalogTestData.newApprovedOrganizer(jdbc)));
 
         jdbc.update("UPDATE event SET first_sale_at = now() WHERE id = ?", saved.getId());
 
