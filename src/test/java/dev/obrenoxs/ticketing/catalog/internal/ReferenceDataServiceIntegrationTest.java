@@ -58,4 +58,20 @@ class ReferenceDataServiceIntegrationTest extends AbstractIntegrationTest {
         assertThat(categories).hasSize(10);
         assertThat(categories.getLast().name()).isEqualTo("Outros");
     }
+
+    @Test
+    void shouldServeStatesFromCache() {
+        assertThat(service.listStates()).isSameAs(service.listStates());
+    }
+
+    @Test
+    void shouldServeCategoriesFromCache() {
+        assertThat(service.listCategories()).isSameAs(service.listCategories());
+    }
+
+    @Test
+    void shouldServeCitiesFromCachePerState() {
+        assertThat(service.listCities((short) 35)).isSameAs(service.listCities((short) 35));
+        assertThat(service.listCities((short) 35)).isNotSameAs(service.listCities((short) 33));
+    }
 }
