@@ -82,7 +82,7 @@ class OrganizerLotControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalQuantity").value(100));
     }
-    
+
     @Test
     void shouldReturn200WhenPublishingALot() throws Exception {
         UUID lotId = UUID.randomUUID();

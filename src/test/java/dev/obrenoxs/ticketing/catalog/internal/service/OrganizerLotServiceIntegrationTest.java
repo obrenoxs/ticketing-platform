@@ -179,12 +179,12 @@ class OrganizerLotServiceIntegrationTest extends AbstractIntegrationTest {
     void shouldPublishLotWithScheduledStart() {
         UUID organizerId = CatalogTestData.newApprovedOrganizer(jdbc);
         UUID lotId = draftLotInEventStartingIn(organizerId, 60);
-        Instant start = Instant.now().plus(10, ChronoUnit.DAYS);
+        Instant start = Instant.now().plus(10, ChronoUnit.DAYS).truncatedTo(ChronoUnit.MICROS);
 
         LotResponse lot = lotService.publish(organizerId, lotId,
                 new PublishLotRequest(start, Instant.now().plus(30, ChronoUnit.DAYS)));
 
-        assertThat(lot.salesStartAt()).isEqualTo(start.truncatedTo(ChronoUnit.MICROS));
+        assertThat(lot.salesStartAt()).isEqualTo(start);
     }
 
     @Test
