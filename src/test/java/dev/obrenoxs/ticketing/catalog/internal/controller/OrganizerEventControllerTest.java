@@ -22,6 +22,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 class OrganizerEventControllerTest {
@@ -64,6 +65,29 @@ class OrganizerEventControllerTest {
     void shouldReturn400WhenNameIsBlank() throws Exception {
         mvc.perform(post("/organizer/events")
                         .header("Idempotency-Key", KEY)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(BODY.replace("Rock em Botucatu", "")))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void shouldReturn200OnUpdate() throws Exception {
+        UUID eventId = UUID.randomUUID();
+        when(currentAccount.require()).thenReturn(new CurrentAccount(organizerId, AccountRole.ORGANIZER));
+        when(service.update(eq(organizerId), eq(eventId), any())).thenReturn(new EventResponse(eventId,
+                "Rock em Botucatu", "Festival", null, (short) 1, 3507506, "Arena Botucatu",
+                "Av. Central, 100", Instant.parse("2027-03-20T22:00:00Z"), EventStatus.DRAFT));
+
+        mvc.perform(put("/organizer/events/" + eventId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(BODY))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(eventId.toString()));
+    }
+
+    @Test
+    void shouldReturn400OnUpdateWhenNameIsBlank() throws Exception {
+        mvc.perform(put("/organizer/events/" + UUID.randomUUID())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(BODY.replace("Rock em Botucatu", "")))
                 .andExpect(status().isBadRequest());

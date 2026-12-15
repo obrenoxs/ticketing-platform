@@ -3,10 +3,12 @@ package dev.obrenoxs.ticketing.catalog.internal.service;
 import dev.obrenoxs.ticketing.AbstractIntegrationTest;
 import dev.obrenoxs.ticketing.catalog.internal.domain.Event;
 import dev.obrenoxs.ticketing.catalog.internal.domain.EventStatus;
-import dev.obrenoxs.ticketing.catalog.internal.dto.CreateEventRequest;
+import dev.obrenoxs.ticketing.catalog.internal.domain.Lot;
+import dev.obrenoxs.ticketing.catalog.internal.dto.EventRequest;
 import dev.obrenoxs.ticketing.catalog.internal.dto.EventResponse;
 import dev.obrenoxs.ticketing.catalog.internal.repository.CatalogTestData;
 import dev.obrenoxs.ticketing.catalog.internal.repository.EventRepository;
+import dev.obrenoxs.ticketing.catalog.internal.repository.LotRepository;
 import dev.obrenoxs.ticketing.platform.api.error.BusinessException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,9 +31,23 @@ class OrganizerEventServiceIntegrationTest extends AbstractIntegrationTest {
     @Autowired
     JdbcTemplate jdbc;
 
-    private CreateEventRequest request(short categoryId, int cityId) {
-        return new CreateEventRequest("Rock em Botucatu", "Festival de rock", null, categoryId, cityId,
+    @Autowired
+    LotRepository lots;
+
+    private EventRequest request(short categoryId, int cityId) {
+        return new EventRequest("Rock em Botucatu", "Festival de rock", null, categoryId, cityId,
                 "Arena Botucatu", "Av. Central, 100", Instant.parse("2027-03-20T22:00:00Z"));
+    }
+
+    private EventRequest update(String name, String description, Instant startsAt) {
+        return new EventRequest(name, description, null, (short) 1, 3507506,
+                "Arena Botucatu", "Av. Central, 100", startsAt);
+    }
+
+    private UUID publishedEvent(UUID organizerId) {
+        UUID id = service.createDraft(organizerId, request((short) 1, 3507506)).id();
+        jdbc.update("update event set status = 'PUBLISHED' where id = ?", id);
+        return id;
     }
 
     @Test
@@ -62,5 +78,85 @@ class OrganizerEventServiceIntegrationTest extends AbstractIntegrationTest {
         assertThatThrownBy(() -> service.createDraft(organizerId, request((short) 1, 1200000)))
                 .isInstanceOf(BusinessException.class)
                 .hasMessageContaining("City");
+    }
+
+    @Test
+    void shouldEditEveryFieldOfADraft() {
+        UUID organizerId = CatalogTestData.newApprovedOrganizer(jdbc);
+        UUID id = service.createDraft(organizerId, request((short) 1, 3507506)).id();
+
+        EventResponse response = service.update(organizerId, id,
+                update("Jazz em Botucatu", "Nova", Instant.parse("2027-05-01T22:00:00Z")));
+
+        assertThat(response.name()).isEqualTo("Jazz em Botucatu");
+        assertThat(events.findById(id).orElseThrow().getNormalizedName()).isEqualTo("jazz em botucatu");
+    }
+
+    @Test
+    void shouldEditDateOfPublishedEventWithoutSales() {
+        UUID organizerId = CatalogTestData.newApprovedOrganizer(jdbc);
+        UUID id = publishedEvent(organizerId);
+
+        EventResponse response = service.update(organizerId, id,
+                update("Rock em Botucatu", "Festival de rock", Instant.parse("2027-06-01T22:00:00Z")));
+
+        assertThat(response.startsAt()).isEqualTo(Instant.parse("2027-06-01T22:00:00Z"));
+    }
+
+    @Test
+    void shouldAllowOnlyDescriptionAfterFirstSale() {
+        UUID organizerId = CatalogTestData.newApprovedOrganizer(jdbc);
+        UUID id = publishedEvent(organizerId);
+        jdbc.update("update event set first_sale_at = now() where id = ?", id);
+
+        EventResponse ok = service.update(organizerId, id,
+                update("Rock em Botucatu", "Descrição nova", Instant.parse("2027-03-20T22:00:00Z")));
+        assertThat(ok.description()).isEqualTo("Descrição nova");
+
+        assertThatThrownBy(() -> service.update(organizerId, id,
+                update("Outro nome", "Descrição nova", Instant.parse("2027-03-20T22:00:00Z"))))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("locked");
+    }
+
+    @Test
+    void shouldRejectDateBeforeALotSalesEnd() {
+        UUID organizerId = CatalogTestData.newApprovedOrganizer(jdbc);
+        UUID id = publishedEvent(organizerId);
+        Lot lot = Lot.createDraft(UUID.randomUUID(), id, "Lote 1", 5000, 100, Instant.now());
+        lots.save(lot);
+        jdbc.update("""
+            update lot set status = 'PUBLISHED',
+              sales_start_at = '2027-01-01T00:00:00Z', sales_end_at = '2027-03-10T00:00:00Z'
+            where id = ?""", lot.getId());
+
+        assertThatThrownBy(() -> service.update(organizerId, id,
+                update("Rock em Botucatu", "Festival de rock", Instant.parse("2027-03-01T22:00:00Z"))))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("beyond");
+    }
+
+    @Test
+    void shouldHideEventOfAnotherOrganizer() {
+        UUID owner = CatalogTestData.newApprovedOrganizer(jdbc);
+        UUID other = CatalogTestData.newApprovedOrganizer(jdbc);
+        UUID id = service.createDraft(owner, request((short) 1, 3507506)).id();
+
+        assertThatThrownBy(() -> service.update(other, id,
+                update("Rock em Botucatu", "x", Instant.parse("2027-03-20T22:00:00Z"))))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("not found");
+    }
+
+    @Test
+    void shouldRejectEditOfCanceledEvent() {
+        UUID organizerId = CatalogTestData.newApprovedOrganizer(jdbc);
+        UUID id = service.createDraft(organizerId, request((short) 1, 3507506)).id();
+        jdbc.update("update event set status = 'CANCELED' where id = ?", id);
+
+        assertThatThrownBy(() -> service.update(organizerId, id,
+                update("Rock em Botucatu", "x", Instant.parse("2027-03-20T22:00:00Z"))))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("Canceled");
     }
 }

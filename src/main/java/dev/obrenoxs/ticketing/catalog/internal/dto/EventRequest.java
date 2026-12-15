@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Size;
 
 import java.time.Instant;
 
-public record CreateEventRequest(
+public record EventRequest(
         @NotBlank @Size(max = 150) String name,
         @Size(max = 5000) String description,
         @Size(max = 255) String imageKey,

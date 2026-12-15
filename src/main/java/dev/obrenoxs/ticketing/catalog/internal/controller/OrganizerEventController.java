@@ -2,7 +2,7 @@ package dev.obrenoxs.ticketing.catalog.internal.controller;
 
 import dev.obrenoxs.ticketing.auth.api.CurrentAccount;
 import dev.obrenoxs.ticketing.auth.api.CurrentAccountProvider;
-import dev.obrenoxs.ticketing.catalog.internal.dto.CreateEventRequest;
+import dev.obrenoxs.ticketing.catalog.internal.dto.EventRequest;
 import dev.obrenoxs.ticketing.catalog.internal.dto.EventResponse;
 import dev.obrenoxs.ticketing.catalog.internal.service.OrganizerEventService;
 import dev.obrenoxs.ticketing.platform.api.idempotency.IdempotencyKeyHeader;
@@ -33,11 +33,16 @@ public class OrganizerEventController {
     @PostMapping
     public ResponseEntity<EventResponse> create(
             @RequestHeader(value = IdempotencyKeyHeader.NAME, required = false) String rawKey,
-            @Valid @RequestBody CreateEventRequest request) {
+            @Valid @RequestBody EventRequest request) {
         CurrentAccount account = currentAccount.require();
         UUID key = IdempotencyKeyHeader.parse(rawKey);
         return idempotent.execute(account.id(), key, "CREATE_EVENT", request, 201,
                         EventResponse.class, () -> service.createDraft(account.id(), request))
                 .toResponseEntity();
+    }
+
+    @PutMapping("/{eventId}")
+    public EventResponse update(@PathVariable UUID eventId, @Valid @RequestBody EventRequest request) {
+        return service.update(currentAccount.require().id(), eventId, request);
     }
 }

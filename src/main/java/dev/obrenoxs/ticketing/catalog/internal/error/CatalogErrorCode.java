@@ -5,7 +5,12 @@ import dev.obrenoxs.ticketing.platform.api.error.ErrorCode;
 public enum CatalogErrorCode implements ErrorCode {
     STATE_NOT_FOUND(404),
     CATEGORY_NOT_FOUND(422),
-    CITY_NOT_FOUND(422);
+    CITY_NOT_FOUND(422),
+    EVENT_NOT_FOUND(404),
+    EVENT_NOT_EDITABLE(409),
+    EVENT_LOCKED_AFTER_SALE(409),
+    EVENT_DATE_CONFLICTS_WITH_LOTS(409),
+    EVENT_CHANGED_CONCURRENTLY(409);
 
     private final int status;
 
