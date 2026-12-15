@@ -43,4 +43,14 @@ public interface EventRepository extends JpaRepository<Event, UUID> {
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Event> findForUpdateByIdAndOrganizerId(UUID id, UUID organizerId);
+
+    @Transactional
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("""
+        update Event e set e.status = dev.obrenoxs.ticketing.catalog.internal.domain.EventStatus.PUBLISHED,
+            e.updatedAt = :now
+        where e.id = :id and e.organizerId = :organizerId
+          and e.status = dev.obrenoxs.ticketing.catalog.internal.domain.EventStatus.DRAFT
+        """)
+    int publishIfDraft(UUID id, UUID organizerId, Instant now);
 }

@@ -92,4 +92,17 @@ class OrganizerEventControllerTest {
                         .content(BODY.replace("Rock em Botucatu", "")))
                 .andExpect(status().isBadRequest());
     }
+
+    @Test
+    void shouldReturn200WhenPublishing() throws Exception {
+        UUID eventId = UUID.randomUUID();
+        when(currentAccount.require()).thenReturn(new CurrentAccount(organizerId, AccountRole.ORGANIZER));
+        when(service.publish(organizerId, eventId)).thenReturn(new EventResponse(eventId, "Rock em Botucatu",
+                "Festival", null, (short) 1, 3507506, "Arena Botucatu", "Av. Central, 100",
+                Instant.parse("2027-03-20T22:00:00Z"), EventStatus.PUBLISHED));
+
+        mvc.perform(post("/organizer/events/" + eventId + "/publish"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PUBLISHED"));
+    }
 }

@@ -45,4 +45,9 @@ public class OrganizerEventController {
     public EventResponse update(@PathVariable UUID eventId, @Valid @RequestBody EventRequest request) {
         return service.update(currentAccount.require().id(), eventId, request);
     }
+
+    @PostMapping("/{eventId}/publish")
+    public EventResponse publish(@PathVariable UUID eventId) {
+        return service.publish(currentAccount.require().id(), eventId);
+    }
 }

@@ -46,4 +46,6 @@ public interface LotRepository extends JpaRepository<Lot, UUID> {
           and l.status = dev.obrenoxs.ticketing.catalog.internal.domain.LotStatus.DRAFT
         """)
     int publishIfDraft(UUID id, Instant salesStartAt, Instant salesEndAt, Instant now);
+
+    boolean existsByEventIdAndStatusNot(UUID eventId, LotStatus status);
 }

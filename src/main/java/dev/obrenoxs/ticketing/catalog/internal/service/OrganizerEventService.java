@@ -1,5 +1,6 @@
 package dev.obrenoxs.ticketing.catalog.internal.service;
 
+import dev.obrenoxs.ticketing.auth.api.OrganizerApprovals;
 import dev.obrenoxs.ticketing.catalog.internal.domain.Event;
 import dev.obrenoxs.ticketing.catalog.internal.domain.EventStatus;
 import dev.obrenoxs.ticketing.catalog.internal.domain.LotStatus;
@@ -26,14 +27,16 @@ public class OrganizerEventService {
     private final IdGenerator ids;
     private final DatabaseClock clock;
     private final LotRepository lots;
+    OrganizerApprovals approvals;
 
     public OrganizerEventService(EventRepository events, ReferenceDataService reference,
-                                 IdGenerator ids, DatabaseClock clock, LotRepository lots) {
+                                 IdGenerator ids, DatabaseClock clock, LotRepository lots, OrganizerApprovals approvals) {
         this.events = events;
         this.reference = reference;
         this.ids = ids;
         this.clock = clock;
         this.lots = lots;
+        this.approvals = approvals;
     }
 
     public EventResponse createDraft(UUID organizerId, EventRequest request) {
@@ -92,6 +95,31 @@ public class OrganizerEventService {
                     request.imageKey(), now);
         }
         if (updated == 0) {
+            throw new BusinessException(CatalogErrorCode.EVENT_CHANGED_CONCURRENTLY,
+                    "Event changed during the update, try again");
+        }
+        return EventResponse.from(events.findById(eventId).orElseThrow());
+    }
+
+    @Transactional
+    public EventResponse publish(UUID organizerId, UUID eventId) {
+        approvals.requireApproved(organizerId);
+        Event event = events.findForUpdateByIdAndOrganizerId(eventId, organizerId)
+                .orElseThrow(() -> new BusinessException(CatalogErrorCode.EVENT_NOT_FOUND,
+                        "Event not found: " + eventId));
+        if (event.getStatus() != EventStatus.DRAFT) {
+            throw new BusinessException(CatalogErrorCode.EVENT_NOT_IN_DRAFT, "Event is not in draft");
+        }
+        Instant now = clock.now();
+        if (!event.getStartsAt().isAfter(now)) {
+            throw new BusinessException(CatalogErrorCode.EVENT_DATE_IN_THE_PAST,
+                    "Event start must be in the future");
+        }
+        if (!lots.existsByEventIdAndStatusNot(eventId, LotStatus.CANCELED)) {
+            throw new BusinessException(CatalogErrorCode.EVENT_WITHOUT_LOTS,
+                    "Event needs at least one lot");
+        }
+        if (events.publishIfDraft(eventId, organizerId, now) == 0) {
             throw new BusinessException(CatalogErrorCode.EVENT_CHANGED_CONCURRENTLY,
                     "Event changed during the update, try again");
         }
