@@ -1,7 +1,9 @@
 package dev.obrenoxs.ticketing.catalog.internal.repository;
 
 import dev.obrenoxs.ticketing.catalog.internal.domain.Event;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,4 +40,7 @@ public interface EventRepository extends JpaRepository<Event, UUID> {
           and e.status <> dev.obrenoxs.ticketing.catalog.internal.domain.EventStatus.CANCELED
         """)
     int updateTextIfNotCanceled(UUID id, UUID organizerId, String description, String imageKey, Instant now);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<Event> findForUpdateByIdAndOrganizerId(UUID id, UUID organizerId);
 }

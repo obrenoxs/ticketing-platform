@@ -64,7 +64,7 @@ public class OrganizerEventService {
     @Transactional
     public EventResponse update(UUID organizerId, UUID eventId, EventRequest request) {
         requireReferences(request.categoryId(), request.cityId());
-        Event event = events.findByIdAndOrganizerId(eventId, organizerId)
+        Event event = events.findForUpdateByIdAndOrganizerId(eventId, organizerId)
                 .orElseThrow(() -> new BusinessException(CatalogErrorCode.EVENT_NOT_FOUND,
                         "Event not found: " + eventId));
         if (event.getStatus() == EventStatus.CANCELED) {

@@ -82,4 +82,24 @@ class OrganizerLotControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalQuantity").value(100));
     }
+    
+    @Test
+    void shouldReturn200WhenPublishingALot() throws Exception {
+        UUID lotId = UUID.randomUUID();
+        when(currentAccount.require()).thenReturn(new CurrentAccount(organizerId, AccountRole.ORGANIZER));
+        when(service.publish(eq(organizerId), eq(lotId), any())).thenReturn(lotResponse(UUID.randomUUID()));
+
+        mvc.perform(post("/organizer/lots/" + lotId + "/publish")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"salesEndAt\":\"2027-02-01T00:00:00Z\"}"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void shouldReturn400WhenSalesEndIsMissing() throws Exception {
+        mvc.perform(post("/organizer/lots/" + UUID.randomUUID() + "/publish")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
+    }
 }

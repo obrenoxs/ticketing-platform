@@ -4,6 +4,7 @@ import dev.obrenoxs.ticketing.auth.api.CurrentAccount;
 import dev.obrenoxs.ticketing.auth.api.CurrentAccountProvider;
 import dev.obrenoxs.ticketing.catalog.internal.dto.LotRequest;
 import dev.obrenoxs.ticketing.catalog.internal.dto.LotResponse;
+import dev.obrenoxs.ticketing.catalog.internal.dto.PublishLotRequest;
 import dev.obrenoxs.ticketing.catalog.internal.service.OrganizerLotService;
 import dev.obrenoxs.ticketing.platform.api.idempotency.IdempotencyKeyHeader;
 import dev.obrenoxs.ticketing.platform.api.idempotency.IdempotentExecutor;
@@ -45,5 +46,10 @@ public class OrganizerLotController {
     @PutMapping("/lots/{lotId}")
     public LotResponse update(@PathVariable UUID lotId, @Valid @RequestBody LotRequest request) {
         return service.update(currentAccount.require().id(), lotId, request);
+    }
+
+    @PostMapping("/lots/{lotId}/publish")
+    public LotResponse publish(@PathVariable UUID lotId, @Valid @RequestBody PublishLotRequest request) {
+        return service.publish(currentAccount.require().id(), lotId, request);
     }
 }

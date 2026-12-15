@@ -15,7 +15,9 @@ public enum CatalogErrorCode implements ErrorCode {
     LOT_NOT_EDITABLE(409),
     LOT_LOCKED_AFTER_PUBLISH(409),
     LOT_QUANTITY_CANNOT_DECREASE(409),
-    LOT_CHANGED_CONCURRENTLY(409);
+    LOT_CHANGED_CONCURRENTLY(409),
+    LOT_NOT_IN_DRAFT(409),
+    LOT_PERIOD_INVALID(422);
 
     private final int status;
 

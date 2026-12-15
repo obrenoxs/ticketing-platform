@@ -5,6 +5,7 @@ import dev.obrenoxs.ticketing.catalog.internal.domain.LotStatus;
 import dev.obrenoxs.ticketing.catalog.internal.dto.EventRequest;
 import dev.obrenoxs.ticketing.catalog.internal.dto.LotRequest;
 import dev.obrenoxs.ticketing.catalog.internal.dto.LotResponse;
+import dev.obrenoxs.ticketing.catalog.internal.dto.PublishLotRequest;
 import dev.obrenoxs.ticketing.catalog.internal.repository.CatalogTestData;
 import dev.obrenoxs.ticketing.platform.api.error.BusinessException;
 import org.junit.jupiter.api.Test;
@@ -12,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -46,6 +48,17 @@ class OrganizerLotServiceIntegrationTest extends AbstractIntegrationTest {
                 update lot set status = 'PUBLISHED',
                   sales_start_at = '2027-01-01T00:00:00Z', sales_end_at = '2027-03-10T00:00:00Z'
                 where id = ?""", lotId);
+    }
+
+    private UUID eventStartingInDays(UUID organizerId, long days) {
+        EventRequest request = new EventRequest("Rock em Botucatu", "Festival", null, (short) 1, 3507506,
+                "Arena Botucatu", "Av. Central, 100", Instant.now().plus(days, ChronoUnit.DAYS));
+        return eventService.createDraft(organizerId, request).id();
+    }
+
+    private UUID draftLotInEventStartingIn(UUID organizerId, long days) {
+        UUID eventId = eventStartingInDays(organizerId, days);
+        return lotService.createDraft(organizerId, eventId, lotRequest("Lote 1", 5000, 100)).id();
     }
 
     @Test
@@ -147,5 +160,95 @@ class OrganizerLotServiceIntegrationTest extends AbstractIntegrationTest {
         assertThatThrownBy(() -> lotService.update(organizerId, lotId, lotRequest("Lote 1", 5000, 200)))
                 .isInstanceOf(BusinessException.class)
                 .hasMessageContaining("cannot be edited");
+    }
+
+    @Test
+    void shouldPublishLotWithImmediateStart() {
+        UUID organizerId = CatalogTestData.newApprovedOrganizer(jdbc);
+        UUID lotId = draftLotInEventStartingIn(organizerId, 60);
+
+        LotResponse lot = lotService.publish(organizerId, lotId,
+                new PublishLotRequest(null, Instant.now().plus(30, ChronoUnit.DAYS)));
+
+        assertThat(lot.status()).isEqualTo(LotStatus.PUBLISHED);
+        assertThat(lot.salesStartAt()).isNotNull();
+        assertThat(lot.salesEndAt()).isNotNull();
+    }
+
+    @Test
+    void shouldPublishLotWithScheduledStart() {
+        UUID organizerId = CatalogTestData.newApprovedOrganizer(jdbc);
+        UUID lotId = draftLotInEventStartingIn(organizerId, 60);
+        Instant start = Instant.now().plus(10, ChronoUnit.DAYS);
+
+        LotResponse lot = lotService.publish(organizerId, lotId,
+                new PublishLotRequest(start, Instant.now().plus(30, ChronoUnit.DAYS)));
+
+        assertThat(lot.salesStartAt()).isEqualTo(start.truncatedTo(ChronoUnit.MICROS));
+    }
+
+    @Test
+    void shouldRejectSalesEndAfterEventStart() {
+        UUID organizerId = CatalogTestData.newApprovedOrganizer(jdbc);
+        UUID lotId = draftLotInEventStartingIn(organizerId, 10);
+
+        assertThatThrownBy(() -> lotService.publish(organizerId, lotId,
+                new PublishLotRequest(null, Instant.now().plus(20, ChronoUnit.DAYS))))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("event start");
+    }
+
+    @Test
+    void shouldRejectStartInThePastAndEndNotAfterStart() {
+        UUID organizerId = CatalogTestData.newApprovedOrganizer(jdbc);
+        UUID lotId = draftLotInEventStartingIn(organizerId, 60);
+
+        assertThatThrownBy(() -> lotService.publish(organizerId, lotId,
+                new PublishLotRequest(Instant.now().minus(1, ChronoUnit.DAYS),
+                        Instant.now().plus(30, ChronoUnit.DAYS))))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("past");
+
+        Instant start = Instant.now().plus(10, ChronoUnit.DAYS);
+        assertThatThrownBy(() -> lotService.publish(organizerId, lotId, new PublishLotRequest(start, start)))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("after the start");
+    }
+
+    @Test
+    void shouldRejectPublishingTwice() {
+        UUID organizerId = CatalogTestData.newApprovedOrganizer(jdbc);
+        UUID lotId = draftLotInEventStartingIn(organizerId, 60);
+        PublishLotRequest period = new PublishLotRequest(null, Instant.now().plus(30, ChronoUnit.DAYS));
+        lotService.publish(organizerId, lotId, period);
+
+        assertThatThrownBy(() -> lotService.publish(organizerId, lotId, period))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("draft");
+    }
+
+    @Test
+    void shouldRejectPublishFromAnOrganizerThatIsNotApproved() {
+        UUID organizerId = CatalogTestData.newApprovedOrganizer(jdbc);
+        UUID lotId = draftLotInEventStartingIn(organizerId, 60);
+        jdbc.update("""
+            update organizer_profile set status = 'PENDING', decided_by = null, decided_at = null
+            where account_id = ?""", organizerId);
+
+        assertThatThrownBy(() -> lotService.publish(organizerId, lotId,
+                new PublishLotRequest(null, Instant.now().plus(30, ChronoUnit.DAYS))))
+                .isInstanceOf(BusinessException.class);
+    }
+
+    @Test
+    void shouldHideLotOfAnotherOrganizerOnPublish() {
+        UUID owner = CatalogTestData.newApprovedOrganizer(jdbc);
+        UUID other = CatalogTestData.newApprovedOrganizer(jdbc);
+        UUID lotId = draftLotInEventStartingIn(owner, 60);
+
+        assertThatThrownBy(() -> lotService.publish(other, lotId,
+                new PublishLotRequest(null, Instant.now().plus(30, ChronoUnit.DAYS))))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("not found");
     }
 }

@@ -36,4 +36,14 @@ public interface LotRepository extends JpaRepository<Lot, UUID> {
           and l.totalQuantity <= :totalQuantity
         """)
     int increaseQuantityIfPublished(UUID id, int totalQuantity, Instant now);
+
+    @Transactional
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("""
+        update Lot l set l.status = dev.obrenoxs.ticketing.catalog.internal.domain.LotStatus.PUBLISHED,
+            l.salesStartAt = :salesStartAt, l.salesEndAt = :salesEndAt, l.updatedAt = :now
+        where l.id = :id
+          and l.status = dev.obrenoxs.ticketing.catalog.internal.domain.LotStatus.DRAFT
+        """)
+    int publishIfDraft(UUID id, Instant salesStartAt, Instant salesEndAt, Instant now);
 }
