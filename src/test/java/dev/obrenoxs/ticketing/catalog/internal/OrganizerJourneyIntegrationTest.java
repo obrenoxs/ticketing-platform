@@ -9,9 +9,12 @@ import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -42,8 +45,14 @@ class OrganizerJourneyIntegrationTest extends AbstractIntegrationTest {
     @MockitoBean
     EmailVerificationNotifier notifier;
 
+    @Autowired
+    JdbcTemplate jdbc;
+
+    private String lastEmail;
+
     private String registerAndLogin(String extraFields) throws Exception {
         String email = UUID.randomUUID() + "@example.com";
+        lastEmail = email;
         mvc.perform(post("/auth/signup").contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"name":"Ana","email":"%s","password":"%s","cpf":"%s"%s}
@@ -65,6 +74,19 @@ class OrganizerJourneyIntegrationTest extends AbstractIntegrationTest {
 
     private String bearer(String accessToken) {
         return "Bearer " + accessToken;
+    }
+
+    private String eventJson(Instant startsAt) {
+        return """
+            {"name":"Rock em Botucatu","description":"Festival","categoryId":1,"cityId":3507506,
+             "venueName":"Arena Botucatu","venueAddress":"Av. Central, 100","startsAt":"%s"}
+            """.formatted(startsAt);
+    }
+
+    private void approveOrganizer(String email) {
+        jdbc.update("""
+            update organizer_profile set status = 'APPROVED', decided_by = account_id, decided_at = now()
+            where account_id = (select id from account where email = ?)""", email);
     }
 
     @Test
@@ -152,5 +174,72 @@ class OrganizerJourneyIntegrationTest extends AbstractIntegrationTest {
                         .header("Idempotency-Key", UUID.randomUUID().toString())
                         .contentType(MediaType.APPLICATION_JSON).content(LOT))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldPublishLotAndEventThroughTheRealSecurity() throws Exception {
+        String access = registerAndLogin(ORGANIZER_FIELDS);
+        approveOrganizer(lastEmail);
+        Instant eventStart = Instant.now().plus(60, ChronoUnit.DAYS);
+
+        String created = mvc.perform(post("/organizer/events")
+                        .header("Authorization", bearer(access))
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .contentType(MediaType.APPLICATION_JSON).content(eventJson(eventStart)))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        String eventId = JsonPath.read(created, "$.id");
+
+        mvc.perform(post("/organizer/events/" + eventId + "/publish")
+                        .header("Authorization", bearer(access)))
+                .andExpect(status().isConflict());
+
+        String lot = mvc.perform(post("/organizer/events/" + eventId + "/lots")
+                        .header("Authorization", bearer(access))
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .contentType(MediaType.APPLICATION_JSON).content(LOT))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        String lotId = JsonPath.read(lot, "$.id");
+
+        mvc.perform(post("/organizer/lots/" + lotId + "/publish")
+                        .header("Authorization", bearer(access))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"salesEndAt\":\"%s\"}".formatted(Instant.now().plus(30, ChronoUnit.DAYS))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PUBLISHED"));
+
+        mvc.perform(post("/organizer/events/" + eventId + "/publish")
+                        .header("Authorization", bearer(access)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PUBLISHED"));
+
+        mvc.perform(post("/organizer/events/" + eventId + "/publish")
+                        .header("Authorization", bearer(access)))
+                .andExpect(status().isConflict());
+
+        mvc.perform(put("/organizer/events/" + eventId)
+                        .header("Authorization", bearer(access))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(eventJson(Instant.now().plus(10, ChronoUnit.DAYS))))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void shouldRefuseToPublishWhileTheOrganizerIsPending() throws Exception {
+        String access = registerAndLogin(ORGANIZER_FIELDS);
+
+        String created = mvc.perform(post("/organizer/events")
+                        .header("Authorization", bearer(access))
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(eventJson(Instant.now().plus(60, ChronoUnit.DAYS))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        String eventId = JsonPath.read(created, "$.id");
+
+        mvc.perform(post("/organizer/events/" + eventId + "/publish")
+                        .header("Authorization", bearer(access)))
+                .andExpect(status().is4xxClientError());
     }
 }
