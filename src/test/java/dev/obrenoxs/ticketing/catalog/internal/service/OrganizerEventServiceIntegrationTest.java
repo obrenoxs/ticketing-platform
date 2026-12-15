@@ -197,7 +197,10 @@ class OrganizerEventServiceIntegrationTest extends AbstractIntegrationTest {
         UUID organizerId = CatalogTestData.newApprovedOrganizer(jdbc);
         UUID eventId = eventStartingInDays(organizerId, 60);
         UUID lotId = lotService.createDraft(organizerId, eventId, new LotRequest("Lote 1", 5000, 100)).id();
-        jdbc.update("update lot set status = 'CANCELED' where id = ?", lotId);
+        jdbc.update("""
+        update lot set status = 'CANCELED',
+          sales_start_at = '2026-01-01T00:00:00Z', sales_end_at = '2026-02-01T00:00:00Z'
+        where id = ?""", lotId);
 
         assertThatThrownBy(() -> service.publish(organizerId, eventId))
                 .isInstanceOf(BusinessException.class)
