@@ -52,6 +52,16 @@ public class ReferenceDataService {
         return cities.get(stateId);
     }
 
+    boolean categoryExists(short categoryId) {
+        return categories.get(ALL).stream().anyMatch(c -> c.id() == categoryId);
+    }
+
+    boolean cityExists(int cityId) {
+        short stateId = (short) (cityId / 100_000);
+        boolean stateExists = states.get(ALL).stream().anyMatch(s -> s.id() == stateId);
+        return stateExists && cities.get(stateId).stream().anyMatch(c -> c.id() == cityId);
+    }
+
     private List<StateResponse> loadStates() {
         return jdbc.sql("SELECT id, abbreviation, name FROM state")
                 .query((rs, n) -> new StateResponse(

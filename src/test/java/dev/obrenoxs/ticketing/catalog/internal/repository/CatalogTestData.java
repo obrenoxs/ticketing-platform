@@ -5,12 +5,12 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.util.UUID;
 
-final class CatalogTestData {
+public final class CatalogTestData {
 
     private CatalogTestData() {
     }
 
-    static UUID newApprovedOrganizer(JdbcTemplate jdbc) {
+    public static UUID newApprovedOrganizer(JdbcTemplate jdbc) {
         UUID organizerId = PlatformTestData.newAccount(jdbc);
         UUID adminId = PlatformTestData.newAccount(jdbc);
         jdbc.update("""
