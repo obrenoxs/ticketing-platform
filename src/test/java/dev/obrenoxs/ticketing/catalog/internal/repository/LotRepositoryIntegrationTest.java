@@ -29,8 +29,7 @@ class LotRepositoryIntegrationTest extends AbstractIntegrationTest {
 
     private UUID newEventId() {
         UUID organizerId = CatalogTestData.newApprovedOrganizer(jdbc);
-        Event event = Event.createDraft(UUID.randomUUID(), organizerId, "Rock em Botucatu",
-                "rock em botucatu", null, null, (short) 1, 3507506,
+        Event event = Event.createDraft(UUID.randomUUID(), organizerId, "Rock em Botucatu",null, null, (short) 1, 3507506,
                 "Arena Botucatu", "Av. Central, 100", STARTS_AT, NOW);
         return events.save(event).getId();
     }
