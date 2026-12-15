@@ -6,14 +6,14 @@ import java.security.SecureRandom;
 import java.util.Arrays;
 import java.util.stream.Collectors;
 
-final class TestCpfs {
+public final class TestCpfs {
 
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private TestCpfs() {
     }
 
-    static String random() {
+    public static String random() {
         while (true) {
             int[] d = new int[11];
             for (int i = 0; i < 9; i++) {
