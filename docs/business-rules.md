@@ -1,6 +1,6 @@
 # Venda de Ingressos: regras de negócio e decisões
 
-Autor: Breno Oliveira de Souza · Última revisão: 8 de novembro de 2026
+Autor: Breno Oliveira de Souza · Última revisão: 15 de dezembro de 2026
 
 ## Visão geral e escopo
 
@@ -50,7 +50,7 @@ p95 é o tempo abaixo do qual responderam 95% das requisições; evita que a mé
 
 Existem três papéis, e cada conta tem um só: comprador, organizador e ADMIN.
 
-- **Organizador:** estados pendente, aprovado e rejeitado. Só publica eventos depois de aprovado. O status é consultado no banco a cada operação de organizador (não fica no token), porque essas operações são poucas e a resposta fica sempre atual.
+- **Organizador:** estados pendente, aprovado e rejeitado. Cria rascunhos de evento e de lote assim que tem o papel, mas só publica depois de aprovado. O status é consultado no banco a cada operação de organizador (não fica no token), porque essas operações são poucas e a resposta fica sempre atual.
 - **Autorização por propriedade:** o organizador só altera os próprios eventos e lotes.
 - **ADMIN:** papel mínimo, só para aprovar ou rejeitar organizadores. Nunca é criado pelo cadastro público, apenas por carga inicial controlada.
 - **CPF:** informado uma vez no cadastro da conta, vinculado a ela, único por conta e não editável pelo usuário.
@@ -67,7 +67,7 @@ O login consome CPU de propósito (hash de senha). Por isso o teste de carga ser
 
 O evento passa por rascunho, publicado e cancelado; "encerrado" também é calculado, pela data de início do evento; "esgotado" não é um estado guardado, é calculado a partir do estoque disponível de cada lote, para não existir um segundo dado a manter em sincronia.
 
-**Edição depois de publicado.** Descrição e imagem seguem livres, mesmo com vendas. Data e local ficam travados depois da primeira venda, porque quem comprou pagou por aquele dia e lugar; para mudá-los, cancela-se o evento, com estorno integral. Alternativa futura: permitir a mudança com aviso a todos os compradores e uma janela especial de reembolso.
+**Edição depois de publicado.** Descrição e imagem seguem livres, mesmo com vendas; só o evento cancelado não aceita edição. Nome, categoria, cidade, local e data ficam travados depois da primeira venda, porque quem comprou pagou por aquele evento, dia e lugar; até a primeira venda, mesmo com o evento publicado, eles podem mudar. Para mudá-los depois, cancela-se o evento, com estorno integral. A data de um evento publicado só muda se nenhum lote não cancelado vender além da nova data (início ≤ fim ≤ início do evento). Alternativa futura: permitir a mudança com aviso a todos os compradores e uma janela especial de reembolso.
 
 O lote tem os estados rascunho, publicado, encerrado e cancelado. Regras:
 
@@ -75,6 +75,9 @@ O lote tem os estados rascunho, publicado, encerrado e cancelado. Regras:
 - **Quantidade:** o organizador pode aumentar o estoque, mas não diminuir. Para parar de vender, encerra o lote.
 - **Lote cancelado nunca é apagado do banco**, por causa dos registros de venda e da nota fiscal.
 - O lote não pode ser cancelado depois do início do evento.
+- **Preço:** sempre maior que zero; não existe lote gratuito.
+- **Criação:** o organizador dono cria lotes em evento rascunho ou publicado, nunca em evento cancelado. Todo lote nasce em rascunho e é publicado à parte.
+- **Edição:** em rascunho, nome, preço e quantidade mudam livremente (a quantidade pode até diminuir, pois ninguém consegue reservar). Depois de publicado, só a quantidade (apenas aumentando) e o fim da venda (apenas estendendo). Lote encerrado ou cancelado não muda.
 
 **Período de venda.** O organizador cria o lote em rascunho e o deixa pronto; ao publicá-lo, define o início (imediato ou agendado) e o fim das vendas.
 
@@ -214,6 +217,7 @@ A maior parte dos 200 a 500 requisições por segundo será leitura, e a compra 
 - A disponibilidade tem dois tempos: o suave, de 1 segundo, serve o valor antigo enquanto uma única atualização roda em segundo plano; o rígido, de 5 segundos, impede servir o dado antigo e espera uma carga real.
 - Contra o stampede (muitas requisições recalculando o mesmo dado quando o cache expira): aquecer o cache dos eventos populares antes da abertura das vendas e juntar as cargas simultâneas da primeira vez.
 - Dados que mudam pouco (nome, local, data) ficam em cache separado, com validade maior.
+- Dados de referência (estados, cidades, categorias) só mudam por migration: têm cache próprio, com validade suave de 1 hora e rígida de 24 horas. Os tempos de 1 s e 5 s ficam para os dados que mudam o tempo todo (listagem e detalhe do evento).
 - Só a listagem principal é cacheada. Combinações de filtros se apoiam em índices, porque quase nunca se repetem.
 
 ## Segurança e dados pessoais
@@ -245,6 +249,14 @@ Outras regras:
 - Limite de requisições por usuário e por tipo de operação (reservar, pagar, login), com resposta 429 e tempo de espera. Login e cadastro, que ainda não têm usuário, são limitados por IP. Valores iniciais por minuto, por usuário: leituras 60, reservar 5, pagar 10, notificações 20; login 10 por IP e 5 falhas por conta; cadastro 5 por hora por IP. O algoritmo é o balde de fichas, com o contador na memória da instância, e os valores são ajustados pela medição. O limite por IP é ajustado no teste de carga, porque os usuários simulados saem de uma só máquina.
 
 **Limitação conhecida:** o sistema não verifica se o CPF pertence mesmo a quem se cadastra. O limite de 10 por CPF é uma barreira de negócio e não impede um robô que gere CPFs válidos.
+
+## Convenções da API
+
+- **Recurso do caminho que não existe, ou que pertence a outro organizador:** 404. Responder 403 revelaria que o recurso existe.
+- **Referência inválida dentro do corpo** (categoria, cidade): 422, porque a rota existe e o JSON é válido, mas o conteúdo não faz sentido.
+- **Formato inválido** (campo em branco, tamanho, tipo): 400.
+- **Operação que o estado atual não permite** (evento cancelado, campo travado, mudança concorrente): 409.
+- **Criação** exige a chave de idempotência. **Edição** é `PUT` com o recurso inteiro e não exige chave, porque repetir o mesmo `PUT` dá o mesmo resultado. A regra de travamento vai no `WHERE` do `UPDATE` (por exemplo, `first_sale_at IS NULL`), e zero linhas afetadas vira 409, para fechar a corrida com a venda.
 
 ## Máquinas de estados
 
@@ -287,7 +299,7 @@ A conciliação roda a cada 60 s sobre pagamentos PENDING, UNKNOWN ou UNDER\_REV
 
 **Ingresso** (`VALID`, `CANCELED`). A única transição é VALID → CANCELED, por dois caminhos. No cancelamento individual (dono, pago há menos de 7 dias, evento não iniciado) os efeitos são, nesta ordem: ingresso, contador −1, lote vendida −1, estorno, tarefas. No cancelamento em massa (lote ou evento) é o mesmo, sem a janela de 7 dias. A data do evento não muda depois da primeira venda, então pode ser lida antes sem corrida.
 
-**Lote** (`DRAFT`, `PUBLISHED`, `CLOSED`, `CANCELED`). DRAFT → PUBLISHED define início (imediato ou agendado) e fim; PUBLISHED → CLOSED pára novas reservas e não volta; PUBLISHED ou CLOSED → CANCELED só antes do evento, com o resto assíncrono. Aumentar a quantidade (DRAFT ou PUBLISHED) e estender o fim (PUBLISHED) não mudam o estado. "Agendado", "à venda", "esgotado" e "encerrado por tempo" são calculados. A publicação do lote é independente da do evento: a venda exige os dois publicados.
+**Lote** (`DRAFT`, `PUBLISHED`, `CLOSED`, `CANCELED`). DRAFT → PUBLISHED define início (imediato ou agendado) e fim; PUBLISHED → CLOSED pára novas reservas e não volta; PUBLISHED ou CLOSED → CANCELED só antes do evento, com o resto assíncrono. Aumentar a quantidade (DRAFT ou PUBLISHED; em DRAFT também pode diminuir) e estender o fim (PUBLISHED) não mudam o estado. "Agendado", "à venda", "esgotado" e "encerrado por tempo" são calculados. A publicação do lote é independente da do evento: a venda exige os dois publicados.
 
 **Evento** (`DRAFT`, `PUBLISHED`, `CANCELED`). DRAFT → PUBLISHED exige organizador aprovado, data futura, campos obrigatórios e pelo menos um lote. PUBLISHED → CANCELED só antes do início, numa transação que coloca o evento e todos os seus lotes em CANCELED; reservas, ingressos, estornos e avisos correm depois em lotes. Como a atualização do lote na reserva confere o estado do lote, nenhuma reserva fica ACTIVE num evento cancelado sem ser vista. Rascunhos de evento e de lote podem ser apagados de verdade; os demais nunca.
 
@@ -317,6 +329,13 @@ Cada módulo é um pacote Java com uma fachada pública; o resto do pacote é in
 - `auth` não depende de ninguém; os outros só conhecem o `account_id` que vem no token.
 - `platform` e `observability` são transversais e não conhecem nenhum módulo de negócio.
 - O ciclo `payment` ⇄ `ticketing` ⇄ `sales` é contido por interfaces pequenas (portas), e o fluxo de aprovação fica num único orquestrador dentro do `payment`.
+
+**Organização de pacotes.** Módulo primeiro, camadas dentro do módulo.
+
+- Cada módulo tem `api` (contratos públicos) e `internal` (privado). Dentro de `internal`, as camadas são `controller`, `service`, `repository`, `domain`, `dto`, `config` e `error`; o `auth` acrescenta `security`, `bootstrap`, `job` e `validation`.
+- O `platform` é organizado por capacidade (`idempotency`, `outbox`, `ratelimit`, `scheduling`, `cache`, `time`, `id`, `config`, `persistence`), cada uma com `api` e `internal`.
+- Uma pasta que passa de cerca de 10 classes é subdividida.
+- O que atravessa pacotes precisa ser `public`; os testes espelham os pacotes do código.
 
 **Tarefas agendadas.**
 
@@ -645,7 +664,7 @@ Table invoice {
 
 ## Registro de decisões e pendências
 
-Foram fechadas 75 decisões; as pendências abaixo ainda precisam de resposta antes ou durante o system design.
+Foram fechadas 87 decisões; as pendências abaixo ainda precisam de resposta antes ou durante o system design.
 
 | # | Decisão | Motivo |
 | --- | --- | --- |
@@ -724,22 +743,39 @@ Foram fechadas 75 decisões; as pendências abaixo ainda precisam de resposta an
 | 73 | Tabela lot dividida por coluna: catalog escreve o cadastro, sales escreve reserved e sold | mantém o UPDATE condicional atômico; separar em duas tabelas seria otimizar antes de medir |
 | 74 | Teste de arquitetura (ArchUnit) no build, barrando acesso a classes internas de outros módulos | sem isso a modularidade é só convenção |
 | 75 | Toda tarefa agendada usa FOR UPDATE SKIP LOCKED, como o outbox | com duas instâncias, nenhuma repete o trabalho da outra |
+| 76 | Pacotes: módulo primeiro (`api` e `internal`), camadas dentro do `internal`; `platform` por capacidade; testes espelham os pacotes | leitura rápida e o teste de arquitetura barra o acesso ao que é interno |
+| 77 | Dados de referência (estado, cidade, categoria) com cache próprio de 1 h (suave) e 24 h (rígido) | só mudam por migration; 1 s e 5 s ficam para dados voláteis |
+| 78 | `first_sale_at`, `reserved` e `sold` são escritos só pelo `sales`; o `catalog` os mapeia como somente leitura | com um único escritor, o dado não diverge |
+| 79 | Criar rascunho exige o papel ORGANIZER, não a aprovação; data no passado só é barrada na publicação | aprovação e data futura são regras da publicação |
+| 80 | Nome, categoria, cidade, local e data só mudam até a primeira venda; descrição e imagem sempre; evento cancelado não muda | quem comprou pagou por aquele evento, dia e lugar |
+| 81 | Mudar a data de evento publicado exige que nenhum lote não cancelado venda além da nova data | mantém início ≤ fim ≤ início do evento |
+| 82 | Edição por `PUT`, sem chave de idempotência, com a regra de travamento dentro do `UPDATE` condicional; zero linhas vira 409 | repetir o `PUT` é seguro, e a venda concorrente não passa pela checagem do service |
+| 83 | Recurso de outro organizador responde 404, não 403 | não revela que o recurso existe |
+| 84 | Referência inválida no caminho da URL é 404; no corpo é 422 | a rota existe e o JSON é válido, mas o conteúdo não faz sentido |
+| 85 | Preço do lote sempre maior que zero | não há lote gratuito no escopo; o CHECK do banco reforça |
+| 86 | Lote pode ser criado em evento rascunho ou publicado, nunca em cancelado; nasce sempre em rascunho | permite ampliar a venda depois de publicar; a publicação do lote é independente |
+| 87 | Lote em rascunho: nome, preço e quantidade livres; publicado: só aumentar a quantidade e estender o fim; encerrado ou cancelado: nada | preço congelado na reserva e estoque que nunca diminui |
 
 **Pendências**
 
-- [ ] Período de venda do lote (início e fim) e se encerra sozinho.
-- [ ] Edição de evento já publicado (data, local): o que acontece com quem já comprou.
-- [ ] Nova tentativa de pagamento depois de uma recusa, dentro do prazo.
-- [ ] Onde guardar as chaves de cifragem e HMAC e o custo na AWS.
-- [ ] Mensagem de CPF já cadastrado (privacidade).
-- [ ] Nota de ajuste por ingresso ou consolidada por pagamento no cancelamento em massa.
-- [ ] Cidade e categoria como tabelas próprias.
+- [x] Período de venda do lote (início e fim) e se encerra sozinho.
+- [x] Edição de evento já publicado (data, local): o que acontece com quem já comprou.
+- [x] Nova tentativa de pagamento depois de uma recusa, dentro do prazo.
+- [x] Onde guardar as chaves de cifragem e HMAC e o custo na AWS.
+- [x] Mensagem de CPF já cadastrado (privacidade).
+- [x] Nota de ajuste por ingresso ou consolidada por pagamento no cancelamento em massa.
+- [x] Cidade e categoria como tabelas próprias.
 - [x] Formato do marcador do cursor e ordenação fixa.
 - [x] Notificações de cancelamento e estorno por e-mail.
 - [x] Limite de requisições: valores iniciais definidos, ajustados pela medição.
 - [x] Métricas e observabilidade para o teste de carga.
 - [x] Serviços da AWS usados e o custo de cada um.
 - [x] Quem cadastra as categorias (ADMIN ou carga inicial).
+- [ ] Retenção das tarefas DONE e FAILED do outbox (hoje ficam para sempre).
+- [ ] Tamanho do lote do outbox (20, provisório) e limites de tamanho dos textos do evento (descrição 5000, provisório).
+- [ ] Novos tipos de tarefa do outbox para o cancelamento em massa de evento e lote (exige migration no CHECK).
+- [ ] Lote criado exatamente durante o cancelamento do evento: o cancelamento precisa cobri-lo (resolver na etapa de cancelar evento).
+- [ ] Autenticação: o notificador de e-mail local registra o link secreto no log (só desenvolvimento); `X-Forwarded-For` na AWS; porta 8081 e `/prometheus` fora da internet; carga inicial de ADMIN desligada na AWS.
 
 ## Infraestrutura na AWS e observabilidade
 
