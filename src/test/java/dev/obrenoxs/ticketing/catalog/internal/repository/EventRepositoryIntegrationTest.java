@@ -3,7 +3,6 @@ package dev.obrenoxs.ticketing.catalog.internal.repository;
 import dev.obrenoxs.ticketing.AbstractIntegrationTest;
 import dev.obrenoxs.ticketing.catalog.internal.domain.Event;
 import dev.obrenoxs.ticketing.catalog.internal.domain.EventStatus;
-import dev.obrenoxs.ticketing.platform.internal.PlatformTestData;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -25,7 +24,7 @@ class EventRepositoryIntegrationTest extends AbstractIntegrationTest {
     JdbcTemplate jdbc;
 
     private Event newDraft(UUID organizerId) {
-        return Event.createDraft(UUID.randomUUID(), organizerId, "Rock em Botucatu", "rock em botucatu",
+        return Event.createDraft(UUID.randomUUID(), organizerId, "Rock em Botucatu",
                 "Festival de rock", null, (short) 1, 3507506,
                 "Arena Botucatu", "Av. Central, 100", STARTS_AT, NOW);
     }

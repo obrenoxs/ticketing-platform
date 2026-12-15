@@ -59,13 +59,13 @@ public class Event extends AssignedIdEntity {
         super(id);
     }
 
-    public static Event createDraft(UUID id, UUID organizerId, String name, String normalizedName,
+    public static Event createDraft(UUID id, UUID organizerId, String name,
                                     String description, String imageKey, short categoryId, int cityId,
                                     String venueName, String venueAddress, Instant startsAt, Instant now) {
         Event event = new Event(id);
         event.organizerId = organizerId;
         event.name = name.trim();
-        event.normalizedName = normalizedName;
+        event.normalizedName = TextNormalizer.normalize(name);
         event.description = description;
         event.imageKey = imageKey;
         event.categoryId = categoryId;
